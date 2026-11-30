@@ -16,3 +16,10 @@ swissarmyhammer agent skills, agents and default model profiles.
 The marketplace is only this folder. It has no catalog file: the host scans
 `skills/`, `agents/` and `profiles/` to find the skills, the agents and the
 profiles.
+
+`MARKETPLACE.md` at the root is the one optional manifest file. Its YAML
+front matter has `name:` and `description:`, in the style of `SKILL.md` and
+`AGENT.md`. The host shows the description for the marketplace (for example,
+as the tooltip of the marketplace row in the Skills view of Testudo). The
+manifest does not list the skills or the agents. The host still scans the
+folders to find them.

@@ -1,8 +1,8 @@
 ---
 assignees:
 - claude-code
-position_column: todo
-position_ordinal: '80'
+position_column: done
+position_ordinal: '8380'
 title: Add the default model profiles to the marketplace (Testudo D226)
 ---
 Brief: /Users/wballard/github/swissarmyhammer/.briefs/profiles-in-marketplace/skills-repo.md.
