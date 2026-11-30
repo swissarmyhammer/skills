@@ -1,8 +1,8 @@
 ---
 assignees:
 - claude-code
-position_column: todo
-position_ordinal: '8180'
+position_column: done
+position_ordinal: '8480'
 title: Add MARKETPLACE.md with a marketplace description
 ---
 Brief: /Users/wballard/github/swissarmyhammer/.briefs/marketplace-description/skills-repo.md.
