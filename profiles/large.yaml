@@ -1,15 +1,15 @@
 # The default profile `large`: Qwen4 35B-A3B (mixture of experts, 3B active)
-# in the oQ8e 8-bit checkpoint with an 8-bit KV cache, for a Mac with 96 GB
-# or more. The model is about 62 GB. Its MTP head is in the same checkpoint,
+# in the affine8 checkpoint (plain 8-bit affine) with an 8-bit KV cache, for a Mac with 96 GB
+# or more. The model is about 61 GB. Its MTP head is in the same checkpoint,
 # so the drafter names the target's own repo: Extras treats a drafter equal
 # to the target's checkpoint as in-checkpoint, and with no drafter key MTP is
 # off. Each key that this file leaves out takes the default of Router's
 # `ProfileDefinition`: `flash` is the `standard` list, and `embedding`,
 # `decision` and `decisionContext` are the defaults of Router.
-description: Qwen4 35B-A3B at 8 bits with its built-in MTP head, for a Mac with 96 GB or more. It uses about 62 GB, and it answers fast because only 3B of its 35B parameters run for each token.
+description: Qwen4 35B-A3B at 8 bits with its built-in MTP head, for a Mac with 96 GB or more. It uses about 61 GB, and it answers fast because only 3B of its 35B parameters run for each token.
 standard:
-  - repo: mlx-community/Qwen4-35B-A3B-oQ8e-mtp
-    drafter: mlx-community/Qwen4-35B-A3B-oQ8e-mtp
+  - repo: mlx-community/Qwen4-35B-A3B-affine8-mtp
+    drafter: mlx-community/Qwen4-35B-A3B-affine8-mtp
 kvBits: 8
 # `requires` is the lowest FoundationModelsACPAgent version that can load
 # this profile (its models, drafter and kvBits). An agent with a lower
