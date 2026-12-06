@@ -1,4 +1,9 @@
 ---
+comments:
+- actor: wballard
+  id: 01m96pr9m27xwje2hnc66qv18f
+  text: 'Coordinator, 2026-12-06. Done in this step: the shell line of _partials/house-rules.md is behind tools.shell.enabled, with an else branch for a session that cannot run shell commands. Scope decision for the rest: no new skill for each tool, because the default agent sends a model to searchTools for the exact names, and a text that repeats those names goes out of date. Still to do, after the kanban contract tasks and the search work land (the operation names change there): undo and redo, rejectTask and the batch moves in the kanban skill; edit schedule in the monitor skill; the operations that the code-analyzing skill does not list (startLsp, stopLsp, the layers embedding and all, the scope file, severity).'
+  timestamp: 2026-12-06T22:14:23.106852+00:00
 position_column: todo
 position_ordinal: '8380'
 title: Texts for the tools that a session gets and no text names

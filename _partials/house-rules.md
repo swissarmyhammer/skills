@@ -19,8 +19,9 @@ These rules are for every agent.
 
 ### Tools
 
-- There is no `shell` tool. Run each shell command in `runCode` with `tools.shell.execute({ command })`.
-
+{% if tools.shell.enabled %}- There is no `shell` tool. Run each shell command in `runCode` with `tools.shell.execute({ command })`.
+{% else %}- This session cannot run shell commands. Do not call `tools.shell`. If a step needs a shell command, say so in your report.
+{% endif %}
 ### Files
 
 - Write scratch files, scripts, and logs outside the repository.
