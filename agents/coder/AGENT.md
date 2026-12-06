@@ -1,6 +1,6 @@
 ---
 name: coder
-description: Use to make a code changes.
+description: Use to make a code change.
 skills: [ste]
 ---
 

@@ -154,8 +154,10 @@ with no result, stop. Tell the user what is not clear, and ask.
   interface.
 - **An empty blast radius does not mean "nothing is affected".** Examine it
   with `getReferences` on the symbol and with `grepCode` on its name.
-- Each result has a `source_layer`: `lsp` (the full precision of the language
-  server), `treesitter` (the structure from the index), or `treesitter+lsp`.
+- Most results have a `sourceLayer`: `liveLSP` (the language server, asked
+  now, with full precision), `lspIndex` (the stored symbols and call edges of
+  the language server), `treeSitter` (the structure from the index), or `none`
+  (no layer had data). `none` is not an error.
 
 ## The index fills in the background
 

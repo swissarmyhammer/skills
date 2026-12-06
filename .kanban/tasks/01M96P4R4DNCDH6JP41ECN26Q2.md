@@ -1,6 +1,6 @@
 ---
-position_column: todo
-position_ordinal: '8180'
+position_column: done
+position_ordinal: '8680'
 title: Remove the five contradictions between the agent and skill texts
 ---
 ## Why

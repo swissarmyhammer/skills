@@ -78,7 +78,7 @@ test('retry works', async () => {
 });
 ```
 
-**Always do this step.** Run only the new tests, one time. Make sure of these three things in the output:
+**Always do this step.** Run only the new tests, one time. Make sure of these two things in the output:
 
 - The test fails `red`, this is the initial state of TDD before you code.
 - The failure message is the message that you expect.

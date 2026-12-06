@@ -1,7 +1,7 @@
 ---
 name: kanban
 description: Use to read or change the kanban board to add, find, assign, move, or update a task. Tells how to use the tool.
-compatibility: Requires the `tools.kanban.runKanban` function of a code-mode host such as FoundationModelsMultitool, with the `KanbanTool` of FoundationModelsKanban. The model calls it in the `runCode` tool.
+compatibility: Requires the `tools.kanban.runKanban` function of a code-mode host such as FoundationModelsACPAgent, which mounts the `KanbanTool` of FoundationModelsKanban. The model calls it in the `runCode` tool.
 ---
 
 # Kanban
@@ -11,7 +11,7 @@ How to use the `tools.kanban.runKanban` tool.
 ## Tasks and subtasks
 
 - The board is the one record of the tasks for all agent sessions. The board has columns, and each column has tasks. This is a classic Kanban board.
-- A subtask is one line of a GFM checklist (`- [ ]` or `- [x]`) in the `body` of the task. There is no subtask API.
+- A subtask is one line of a GFM checklist (`- [ ]` or `- [x]`) in the `body` of the task. Three mutations change one subtask: `addChecklistItem`, `updateChecklistItem` and `deleteChecklistItem`. See [Check off a subtask](#check-off-a-subtask).
 - The column of a task tells the state of its work. Keep each task in the column that agrees with the work. See [Choose the column](#choose-the-column).
 
 ## Call the tool
@@ -149,22 +149,24 @@ return r.data.board.task;
 
 ### Check off a subtask
 
-Change its `- [ ]` to `- [x]` in the body with `updateTask`. Keep all other text of the body. `body` is the full new text: the tool calculates the change.
+Use `updateChecklistItem`. It changes one line of the body, and each other line stays as it is. Do not write the full body again for a subtask.
 
 ```js
-const t = (await tools.kanban.runKanban({ query: `{ board { task(id: "fix-the-login-bug") { id body } } }` })).data.board.task;
 const r = await tools.kanban.runKanban({
-  query: `mutation($id: ID!, $body: String!) { updateTask(input: { id: $id, body: $body }) { progress { completed total } } }`,
-  variables: { id: t.id, body: t.body.replace("- [ ] Find the cause", "- [x] Find the cause") }
+  query: `mutation { updateChecklistItem(input: { id: "fix-the-login-bug", item: "Find the cause", checked: true }) { progress { completed total } } }`
 });
-return r.data.updateTask.progress;
+return r.data.updateChecklistItem.progress;
 ```
 
 ```json
 {"completed":1,"total":2}
 ```
 
+- `item` is the text of the subtask, or its index from 0. `updateChecklistItem` takes `checked`, `text`, or the two.
+- `addChecklistItem` takes `id`, `text`, and optionally `checked`, and `before` or `after` (an item, in the same forms as `item`). With no `before` and no `after`, the new subtask goes after the last subtask.
+- `deleteChecklistItem` takes `id` and `item`. An `item` that names no subtask gives `NOT_FOUND`, and the call writes nothing.
 - `updateTask` takes the task `id`, and the fields to change: `title`, `body`, `assignees`, `tags`, `dependsOn`, `column`, and `priority`. A field that you do not send does not change. A `null` clears the field.
+- `updateTask` also takes `ifVersion`. Give the version that you read. If another writer changed the task after that, the call gives `STALE_WRITE` with the current version, and it writes nothing.
 - `assignees`, `tags`, and `dependsOn` replace the full list.
 
 ### Add a comment

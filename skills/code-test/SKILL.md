@@ -3,7 +3,6 @@ name: code-test
 description: Use when you need to run tests. Takes a scope (named tests, unit, integration, or project), or finds the scope from the change. Runs the tests and analyzes the results.
 license: MIT OR Apache-2.0
 compatibility: Requires the `tools.shell` and `tools.code_context` verbs of a code-mode host such as FoundationModelsMultitool. The model calls them in the `runCode` tool.
-agent: tester
 ---
 
 # Test
@@ -128,4 +127,6 @@ Remove the cause. Sort the iteration, inject a clock, give a seed to the random 
 
 ### Failures that are not related to your change
 
-All failures are related, report them.
+Report each failure. Do not leave a failure out because you think that your change did not cause it.
+
+A failure that was there before the change is a separate list in the report. To know this, run that one test on the original code, one time. Such a failure does not stop the task of the caller.

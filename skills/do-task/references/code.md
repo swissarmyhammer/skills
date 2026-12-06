@@ -49,13 +49,13 @@ Comment on the task with your progress.
 
 #### Test
 
-This is when you verify that you didn't break anything by running all the tests looking for reression.
+This step verifies that the change broke nothing. Start a `tester` subagent to run the tests.
 
-If there are test failures, repair them with a `coder` subagent. Repeat until all tests are passing.
+If the tester reports failures that the change caused, repair them with a `coder` subagent, and start a `tester` again. Repeat until the tester reports no such failure.
 
 A failure that was there before the change (the tester lists it apart) is not yours to repair, and it does not stop the task. Go on to Review.
 
-Once you are satisified a hypothesis is solving the task, proceed to double check.
+When the tests agree that the change solves the task, go on to the double check.
 
 {% if tools.kanban.enabled %}
 Comment on the task with your progress.

@@ -1,6 +1,6 @@
 ---
-position_column: todo
-position_ordinal: '80'
+position_column: done
+position_ordinal: '8580'
 title: Correct the six statements that are wrong today
 ---
 ## Why

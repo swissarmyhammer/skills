@@ -19,7 +19,9 @@ profiles.
 
 `MARKETPLACE.md` at the root is the one optional manifest file. Its YAML
 front matter has `name:` and `description:`, in the style of `SKILL.md` and
-`AGENT.md`. The host shows the description for the marketplace (for example,
+`AGENT.md`. The host reads only the `description`. It does not read the
+`name`: the name that the host shows is the id of the marketplace. The host
+shows the description for the marketplace (for example,
 as the tooltip of the marketplace row in the Skills view of Testudo). The
 manifest does not list the skills or the agents. The host still scans the
 folders to find them.
