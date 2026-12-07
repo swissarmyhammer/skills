@@ -1,22 +1,44 @@
 ---
 name: kanban
-description: Use to read or change the kanban board to add, find, assign, move, or update a task. Tells how to use the tool.
-compatibility: Requires the `tools.kanban.runKanban` function of a code-mode host such as FoundationModelsACPAgent, which mounts the `KanbanTool` of FoundationModelsKanban. The model calls it in the `runCode` tool.
+description: Do the next task of the kanban board. Use when the user says "kanban", "/kanban", "next task", "what's the next task", or "pick up work". Gets the next ready task from the board, moves it to doing, does the work, and moves it to review.
+license: MIT OR Apache-2.0
+compatibility: Requires the `tools.kanban` function of a code-mode host such as FoundationModelsMultitool, with the `KanbanOperationTool` of FoundationModelsKanban. The model calls it in the `runCode` tool.
+metadata:
+  author: swissarmyhammer
+  version: "1.0.0"
 ---
 
 # Kanban
 
-How to use the `tools.kanban.runKanban` tool.
+Do the tasks of the kanban board.
 
-## Tasks and subtasks
+{% include "_partials/sah-findings-are-requirements" %}
 
-- The board is the one record of the tasks for all agent sessions. The board has columns, and each column has tasks. This is a classic Kanban board.
-- A subtask is one line of a GFM checklist (`- [ ]` or `- [x]`) in the `body` of the task. Three mutations change one subtask: `addChecklistItem`, `updateChecklistItem` and `deleteChecklistItem`. See [Check off a subtask](#check-off-a-subtask).
-- The column of a task tells the state of its work. Keep each task in the column that agrees with the work. See [Choose the column](#choose-the-column).
+## Use the board for all task tracking
+
+- The board is your todo list. Do not use TodoWrite, TaskCreate, or a different task tool. Use only `kanban`. The board is the one record for all agent sessions.
+- A subtask is one line of a GFM checklist (`- [ ]` or `- [x]`) in the `body` of the task. Put the checklist in the body when you add the task. To check off one subtask or to change its text, use `updateChecklistItem`. To add one subtask, use `addChecklistItem`. To remove one subtask, use `removeChecklistItem`.
 
 ## Call the tool
 
-In the `runCode` tool, call `tools.kanban.runKanban({ query, variables })`. `query` is one GraphQL document. `variables` is an object, or a string that holds a JSON object. The result is the GraphQL response: `data`, `errors`, and `extensions`.
+In the `runCode` tool, the `kanban` tool has one function for each operation, for example `tools.kanban.listTasks({ filter })`:
+
+| Function | What it does | Parameters |
+|---|---|---|
+| `listTasks` | Reads a page of tasks, in board order. | `filter`, `board`, `limit`, `cursor` |
+| `showTask` | Reads one task: its fields, body, dependencies, and comments. | `id`, `board` |
+| `searchTasks` | Ranks the tasks for a query. | `query`, `filter`, `board`, `limit`, `cursor` |
+| `addTask` | Makes a task. | `title`, `body`, `column`, `ordinal`, `assignees`, `tags`, `dependsOn`, `board`, `priority` |
+| `editTask` | Changes the given fields of one task. A `column` moves the task to the end of that column. | `id`, `title`, `body`, `assignees`, `addTags`, `removeTags`, `dependsOn`, `column`, `priority`, `ifVersion` |
+| `removeTask` | Makes the task a tombstone. | `id` |
+| `tagTask`, `untagTask` | Adds or removes the given tags. | `id`, `tags` |
+| `runKanban` | Runs one GraphQL document, for all other work. | `query`, `variables`, `operationName` |
+
+A list and a search give `items` and `nextCursor`: give the `nextCursor` as `cursor` for the next page.
+
+The last section of this skill shows the operations in one script.
+
+For each other work, `runKanban` runs one GraphQL document: `query` is the document, and `variables` is an object, or a string that holds a JSON object. The result is the GraphQL response: `data`, `errors`, and `extensions`.
 
 ```js
 const r = await tools.kanban.runKanban({ query: `{ board { name summary { total ready done } } }` });
@@ -27,42 +49,22 @@ return { board: r.data.board, errors: r.errors ?? [], warnings: r.extensions?.wa
 {"board":{"name":"my-project","summary":{"done":0,"ready":0,"total":0}},"errors":[],"warnings":[]}
 ```
 
-- Check `errors` before you read `data`. A call that fails gives `errors` and no `data`, so `r.data.addTask` stops the snippet with "undefined is not an object", and you do not see the real error. Start each read with this line:
-
-  ```js
-  if (r.errors?.length) return { errors: r.errors };
-  ```
-
-  The short examples below leave it out. Add it in your own calls.
-- Give a long Markdown body, such as a plan or a report, in `variables`, and build it as an array of lines joined with `"\n"`. Do not put it in one template literal: the backticks and quotes of the Markdown break the JavaScript.
-
-  ```js
-  const body = [
-    "## Plan",
-    "- Change `Query.add_deferred_loading` in `django/db/models/sql/query.py`.",
-  ].join("\n");
-  const r = await tools.kanban.runKanban({
-    query: `mutation($task: ID!, $body: String!) { addComment(input: { task: $task, body: $body }) { id } }`,
-    variables: { task: "fix-the-login-bug", body },
-  });
-  if (r.errors?.length) return { errors: r.errors };
-  return r.data.addComment;
-  ```
-- Each error has `extensions.code`, for example `NOT_FOUND`. The `message` tells you how to correct the call.
-- Read `extensions.warnings` after each call. A warning tells you that the call did the work in a different way than you asked. Each warning has a `message` and a `code`. The call is done, and its changes are written.
-- Each mutation takes one `input` argument, and `input` is required. A mutation with no field to give takes `input: {}`.
-- All mutation fields of one document are one transaction.
+- Each error of `runKanban` has `extensions.code`, for example `NOT_FOUND`. The error of each other function starts with the code. The `message` tells you how to correct the call.
+- Read the warnings after each call: `extensions.warnings` of a `runKanban` answer, and `warnings` of the answer of each other function. A warning tells you that the call did the work in a different way than you asked. Each warning has a `message` and a `code`. The call is done, and its changes are written. When a function gives an error, its text also names the warnings of the call.
+- Each mutation takes one `input` argument, and `input` is required. A mutation with no field to give takes `input: {}`, for example `mutation { undoChange(input: {}) { ops } }`.
+- All mutation fields of one document are one transaction. `undoChange` reverses all of the transaction.
 - To learn the schema, query `__schema` or `__type`.
 
 ## The board
 
 - The board is in the `.kanban/` folder at the top folder of the git worktree (`git rev-parse --show-toplevel`). Each worktree has its own board. Commit `.kanban/` with the code. Thus the task changes go on the branch of the code, and git merges the boards when it merges the branches.
-- Outside git, the board is in the nearest folder, from the working directory up, that has a `.kanban/` folder. When no folder has one, the first mutation makes `.kanban/` in the working directory.
 - A query on a repo that has no board gives an empty board, and it writes no file. The first mutation makes the board, with the columns `todo`, `doing`, `review`, and `done`. The board name is the name of the folder.
-- The warning `BOARD_IN_SUBFOLDER` tells you that the tool does not use a `.kanban/` in a subfolder of the repo. Tell the user to run `collectBoards`. The warning `BOARD_ID_SHARED` tells you that two folders have the same board ID, for example a copied folder. Tell the user.
+- Outside git, the board is in the nearest folder, from the working directory up, that has a `.kanban/` folder. When no folder has one, the first mutation makes `.kanban/` in the working directory. The key of that board is its board ID (a ULID).
+- The warning `BOARD_IN_SUBFOLDER` tells you that a `.kanban/` in a subfolder of the repo is not used. Tell the user to run `collectBoards`. The warning `BOARD_ID_SHARED` tells you that two folders have the same board ID, for example a copied folder. Tell the user.
 - A `.kanban/` folder of the old Rust kanban gives `INCOMPATIBLE_BOARD`. Do not change that folder. Tell the user to remove it. Remove it only when the user tells you to remove it.
+- `boards` does not show a related repo with a Rust `.kanban/` folder. The call continues, and the warning `INCOMPATIBLE_BOARD` names that repo. Only a call that names that board stops with the error `INCOMPATIBLE_BOARD`.
 - A call names the current board, unless an input `board` field or a full `kanban://` URI names a different board.
-- Each session has its own actor. Your changes have your actor. `{ viewer { actor { id } } }` gives the id of your actor.
+- Each session has its own actor. Your changes have your actor, so `undoChange` with no `txn` reverses only your work.
 
 ## Add tasks
 
@@ -85,15 +87,14 @@ return r.data;
 {"docs":{"column":{"name":"To Do"},"title":"Write the docs"},"login":{"column":{"name":"To Do"},"progress":{"completed":0,"total":2},"tags":[{"name":"bug"}],"title":"Fix the login bug"}}
 ```
 
-- `addTask` takes `title`, `body`, `column`, `assignees`, `tags`, `dependsOn`, `priority`, `ordinal`, and `board`. Only `title` is required.
-- An `addTask` with no `assignees` assigns your actor, when your actor was on the board before the call. When your actor was not on the board, the task has no assignee.
+- An `addTask` with no `assignees` assigns your actor, when your actor was on the board before the call.
 - Each `id` in a response is a full URI, for example `kanban://github.com/owner/repo/task/<ULID>`. Each task also has a `shortId`. When you name a task in text, write `^` and the `shortId`, for example `^rc9rb4g`. Copy the `shortId` from the response. Do not make a short form of the ULID yourself.
 
-## Work with a task
+## Process
 
-### Get the next ready task
+### 1. Get the next task
 
-`nextTask` gives the first ready task in board order: the column order, then the place in the column. A ready task is live and not done, and no dependency blocks it. Add a filter when you must choose the work. When no task is ready, `nextTask` is `null`.
+`nextTask` gives the first ready task in board order: the column order, then the place in the column. A ready task is live and not done, and no dependency blocks it. Add a filter to choose the work.
 
 ```js
 const r = await tools.kanban.runKanban({ query: `{ board { nextTask(filter: "#bug") { id title ready } } }` });
@@ -106,9 +107,9 @@ return { title: t.title, ready: t.ready };
 {"ready":true,"title":"Fix the login bug"}
 ```
 
-### Assign and move a task
+### 2. Take the task
 
-There is no claim operation. Two agents can get the same task from `nextTask`. To take a task, assign your actor, and move the task to the column for work that is in progress, in one document. On the default board, that column is `doing`. `assignTask` and `unassignTask` take the task `id` and one `actor`. Both fields are required, and the actor must be on the board. A comment with no `actor` has your actor as its `author`, and it puts your actor on the board. Thus a comment also gives you your actor id.
+There is no claim operation. The agents themselves decide which agent does which task. Two agents can get the same task from `nextTask`, so take the task immediately: assign yourself, and move the task to `doing`. A comment with no `actor` has your actor as its `author`. Thus the first comment also gives you your actor id.
 
 ```js
 const t = (await tools.kanban.runKanban({ query: `{ board { nextTask(filter: "#bug") { id } } }` })).data.board.nextTask;
@@ -132,9 +133,9 @@ return { column: moved.column.name, mine: moved.assignees.some(a => a.id === me)
 {"column":"Doing","mine":true}
 ```
 
-### Read a task
+### 3. Read the task
 
-`task(id:)` gives one task: for example its title, its body with the checklist, its column, and its comments.
+Read the body, the checklist, and the comments. The comments record the work of the agents before you. Do not repeat an approach that a comment says did not work.
 
 ```js
 const r = await tools.kanban.runKanban({
@@ -147,9 +148,13 @@ return r.data.board.task;
 {"body":"- [ ] Find the cause\n- [ ] Add a test","column":{"name":"Doing"},"comments":[{"body":"Picked up."}],"title":"Fix the login bug"}
 ```
 
-### Check off a subtask
+### 4. Do each subtask, and check it off immediately
 
-Use `updateChecklistItem`. It changes one line of the body, and each other line stays as it is. Do not write the full body again for a subtask.
+After each subtask, check it off with `updateChecklistItem`. Do not wait to check off many subtasks together. `item` is the index of the subtask (`0` or `"0"` is the first) or its text. A part of the text is enough when only one subtask has it. `checked: true` checks the subtask, and `checked: false` unchecks it. A second call with the same value changes nothing. The call does not change the other lines of the body.
+
+When you find more work during the task, add a subtask with `addChecklistItem`, for example `addChecklistItem(input: { id: "fix-the-login-bug", text: "Add a regression test" })`. `text` is the text of the subtask, without a box. No `before` and no `after` put the subtask after the last subtask. `after: 0` puts it after the first subtask, and `before: "Find the cause"` puts it before that subtask. Send one call for each subtask. The call does not change the other lines of the body.
+
+When a subtask is not necessary, remove it with `removeChecklistItem`, for example `removeChecklistItem(input: { id: "fix-the-login-bug", item: "Add a test" })`. `item` is the index or the text of the subtask, the same as in `updateChecklistItem`. The call removes the line of the subtask and does not change the other lines of the body. An `item` that names no subtask gives `NOT_FOUND` with the list of the subtasks, and the call writes nothing. Do not remove a subtask to hide work that is not done.
 
 ```js
 const r = await tools.kanban.runKanban({
@@ -162,56 +167,13 @@ return r.data.updateChecklistItem.progress;
 {"completed":1,"total":2}
 ```
 
-- `item` is the text of the subtask, or its index from 0. `updateChecklistItem` takes `checked`, `text`, or the two.
-- `addChecklistItem` takes `id`, `text`, and optionally `checked`, and `before` or `after` (an item, in the same forms as `item`). With no `before` and no `after`, the new subtask goes after the last subtask.
-- `deleteChecklistItem` takes `id` and `item`. An `item` that names no subtask gives `NOT_FOUND`, and the call writes nothing.
-- `updateTask` takes the task `id`, and the fields to change: `title`, `body`, `assignees`, `tags`, `dependsOn`, `column`, and `priority`. A field that you do not send does not change. A `null` clears the field.
-- `updateTask` also takes `ifVersion`. Give the version that you read. If another writer changed the task after that, the call gives `STALE_WRITE` with the current version, and it writes nothing.
-- `assignees`, `tags`, and `dependsOn` replace the full list.
+### 5. Record the progress
 
-### Add a comment
+Add a comment with `addComment`, as in step 2. Record the milestones, the approaches that did not work and why, the facts that you did not expect, and the blockers. The next agent reads them.
 
-`addComment` takes `task` and `body`, as in [Assign and move a task](#assign-and-move-a-task). A comment with no `actor` has your actor as its `author`.
+### 6. Move the task to review
 
-### Choose the column
-
-Each board can have different columns. Do not use a fixed list of columns, and do not move a task to "the next column" with no thought. Read the columns of the board. Then use your judgement to choose the column that agrees with the state of the work now.
-
-`columns` gives the columns in board order: the first column first, and the last column last. A task in the last column is done.
-
-```js
-const r = await tools.kanban.runKanban({ query: `{ board { columns { name order trigger next } } }` });
-return { columns: r.data.board.columns.map(c => c.name) };
-```
-
-```json
-{"columns":["To Do","Doing","Review","Done"]}
-```
-
-To choose the column:
-
-1. Read the name of each column, and its `body` when the name is not sufficient. The body can tell what the column is for.
-2. Find the state of the work. Read the checklist, the comments, and the result of your work, for example the tests.
-3. Choose the column whose purpose agrees with that state. On the default board:
-   - `todo`: the work did not start.
-   - `doing`: an agent works on the task now.
-   - `review`: the work is complete, and it must be examined.
-   - `done`: the work is examined and accepted.
-4. When you are not sure, choose the column that tells less progress.
-
-Rules:
-
-- Do not move a task to a column that tells more progress than is true. For example, do not move a task to `review` when a subtask is not done or a test fails.
-- Do not skip a column whose purpose applies to the task. For example, do not move a task from `doing` to `done` when the board has a `review` column.
-- A task can move back. For example, when a review finds a problem, move the task back to the column for work in progress.
-- When you cannot continue the work, keep the task in its column. Add a comment that tells why the work stopped and what is necessary to continue.
-- When the reason for the move is not clear from the task, add a comment that tells why you moved it.
-- A column with a `trigger` starts that skill when a task goes into the column. When `next` is `true`, the task moves to the column after it when the skill ends. Before you move a task to such a column, make sure that the skill must run.
-- Use the slug or the name of a column that the board has. A column slug that no column has makes a new column. Make a new column only when the user tells you to.
-
-### Move a task to a column
-
-`moveTask` takes the task `id` and a `column`. With no `before`, `after`, or `ordinal`, the task goes to the end of the column. `completeTask` takes only the task `id`, and moves the task to the end of the last column. Choose the column first, as in [Choose the column](#choose-the-column).
+Move the task to `review` when each subtask is `- [x]`. Do not use `completeTask`: it moves the task to `done` and skips the review. Then stop, and tell the user that the task is ready for `/review`.
 
 ```js
 const r = await tools.kanban.runKanban({ query: `mutation { moveTask(input: { id: "fix-the-login-bug", column: "review" }) { column { name } } }` });
@@ -221,12 +183,6 @@ return r.data.moveTask;
 ```json
 {"column":{"name":"Review"}}
 ```
-
-- A `before` or `after` task that is not in the column puts the task at the end of the column, and the response gives a warning.
-
-### Delete a task
-
-`deleteTask` takes the task `id`, and deletes the task. A list does not show a deleted task, and a dependency on it does not block. `undeleteTask` takes the task `id`, and makes the task live again.
 
 ## Task refs
 
@@ -270,7 +226,7 @@ return { titles, prefix: prefix.errors[0].extensions.code };
 
 ## Dependencies
 
-A dependency blocks a task when it is not done, or when it leads back to the task through dependencies (a cycle). The tool ignores a dependency on a deleted task. A task is done when it is in the last column (the column with the highest `order`).
+A dependency blocks a task when it is not done, or when it leads back to the task through dependencies. A dependency on a deleted task is ignored. A task is done when it is in the last column (the column with the highest `order`).
 
 - Put the dependencies in `dependsOn`. The input name `blockedBy` also works, but `dependsOn` is the correct name.
 - A dependency on a task of the same board can be each ref of the table above. A dependency on a task of a different repo must be the full `kanban://<board-key>/task/<ULID>` URI.
@@ -349,7 +305,7 @@ The tool calculates these tags. A filter uses them as `#READY`, `#DONE`, and so 
 | `READY` | is live and not done, and no dependency blocks it. |
 | `BLOCKED` | is live, and a dependency that is not deleted is not done or leads back to the task. |
 | `CONFLICT` | has a conflict block in its body, from a merge of two body changes. |
-| `DELETED` | is deleted. A list shows a deleted task only when the filter names `#DELETED`, or has a `^id` or `~task` atom. |
+| `DELETED` | is deleted. A list shows a deleted task only with `is:deleted` in the filter. |
 | `DONE` | is live, and it is in the terminal column: the last column. |
 | `HIGH` | is in the first third of the open tasks, in board order. |
 | `MEDIUM` | is in the second third of the open tasks. |
@@ -357,46 +313,68 @@ The tool calculates these tags. A filter uses them as `#READY`, `#DONE`, and so 
 
 BLOCKING is not a virtual tag: `#BLOCKING` is an ordinary tag filter. To find the work that blocks a task, read its `blockedBy`.
 
+## Pages
+
+`tasks` (also the `tasks` of a column, an actor, or a tag), `searchTasks`, `history`, and `Task.timeline` give a page of 10 items: `items`, and `nextCursor` while more items follow. Each other list is a plain list, for example `columns`, `actors`, and `tags` of a board, and `comments`, `tags`, `dependsOn`, and `blockedBy` of a task. Give `first` for another page size; there is no maximum. Give the `nextCursor` of a page as `after` to get the next page. A cursor that is not a cursor of the list, also a cursor of another list or of another filter, gives `INVALID_CURSOR`, and a `first` below 1 gives `INVALID_PAGE_SIZE`.
+
 ## Filters
 
-`tasks`, `nextTask`, `searchTasks`, `history`, and the `tasks` field of a column, an actor, or a tag take one `filter`. There is no `column`, `tag`, or `assignee` argument: write the atom.
+`tasks`, `nextTask`, `history`, and the `tasks` field of a column, an actor, or a tag take one `filter`. `searchTasks` takes the same syntax in `query`. There is no `column`, `tag`, or `assignee` argument: write the term.
 
-| Atom | Matches |
-|---|---|
-| `#tag` | the tasks with this tag, also a virtual tag |
-| `@actor` | the tasks that this actor is assigned to |
-| `%column` | the tasks in this column |
-| `^id` | the task with this ref, and the tasks that depend on it. `id` is a ULID, a short id, a short id with `^` (`^^rc9rb4g`), or a title slug (`^fix-the-login-bug`). A shared short id or title slug matches each task that has it. |
-| `~type` | each node of this type: `task`, `column`, `tag`, `actor`, `comment`, or `board`. Use it with `history`. |
-| a `kanban://` URL | the same as the atom of its node type, for example `@kanban://<board-key>/actor/<slug>` |
-| `&&` or `and` | both sides |
-| `\|\|` or `or` | one side or the two sides |
-| `!` or `not` | the opposite |
-| `( )` | a group |
-| two atoms next to each other | both atoms: `#bug @alice` is `#bug && @alice` |
+The terms of a query:
+- `word`: A plain word. It goes into the ranking. Inside an "or" or a "not", it is also a test of the text.
+- `"two words"`: A phrase. The text of a match must have these words one after the other. It also goes into the ranking.
+- `#<tag>`: The items with this tag. The same as `tags:<tag>`.
+- `^<id>`: The item with this id. The same as `id:<id>`.
+- `@<moniker or id>`: A cross reference. The items that refer to the item with this moniker or this id. The other item can be of any noun.
+- `<key>:<value>`: The items whose metadata `key` has this value.
+- `after:<date>`, `before:<date>`: A range on `updated`. `after:` includes its day, and `before:` does not.
+- `created:<date>`, `updated:<date>`: A date, or a range with `..`. The two days are in the range. One of them can be absent: `updated:2026-12-01..`.
+- `is:<key>`: The key is true. The same as `<key>:true`.
+- `not:<key>`: The key is false, or the item does not have the key.
 
+The operators of a query:
+- `a b`: And. A space between two terms is "and".
+- `a && b`: And.
+- `a || b`: Or.
+- `!a`, `-a`: Not.
+- `( a b )`: A group.
+
+The rules of a query:
+- "Not" binds before "and", and "and" binds before "or": `a b || !c` is `(a b) || (!c)`.
+- A `-` must touch its term. A `-` alone is ignored, and `follow-up` is one word.
+- A value can be in quotes, directly after its sigil or its `:`. Example: `@"Fix login"`, `#"two words"`, `folder:"/Users/me/my app"`.
+- A term with a sigil (`#x`, `^x`, `@x`) is never a plain word, and its meaning does not depend on the items of the catalog. When no item has the tag, the id or the cross reference, the term matches no item, and its exclusion excludes no item. To search for the word, write it in quotes: `"@Test"`, `"#include"`.
+- The date form is `YYYY-MM-DD`. A day starts at midnight of the time zone of the caller.
+
+On a board:
+
+- A task refers to its column, its assignees, its tags, its comments, and the tasks that it depends on. `column:todo` or `@todo` gives the tasks of a column, `@alice` the tasks of an actor, and `@fix-the-login-bug` the tasks that depend on that task.
+- An id is a URI, a ULID, a short id, or a slug. The slug of a task title is also an id, for example `^fix-the-login-bug`. A shared short id or title slug matches each task that has it.
+- A virtual tag is a tag: `#READY`.
+- A tag matches as it is: `#needs_review` and `#needs-review` are different tags. The slug of a tag has `-`, so write `#needs-review`.
+- `type` is the node type: `type:task`, `type:column`, `type:tag`, `type:actor`, `type:comment`, or `type:board`. Use it with `history`.
+- `searchTasks` ranks, and a plain word of its `query` only ranks there. A `filter` tests each item, so the text must have each plain word; this is also true for the `filter` of `searchTasks`. Thus `tasks` and `searchTasks` can give different tasks for the same words.
 - A list with no filter gives each task that is not deleted, also the done tasks. Use `!#DONE` for the open tasks.
 - A filter that does not parse gives `INVALID_FILTER`, with the position and a correct example.
-- `tasks` gives pages. A page has 10 tasks when you do not give `first`. To get all tasks, give a larger `first`, or read `pageInfo { hasNextPage endCursor }` and send `endCursor` as `after` for the next page. `totalCount` gives the number of tasks that match.
-- `searchTasks(query: "...")` finds tasks by their text. It also takes `filter` and `first`.
 
 ```js
 const login = (await tools.kanban.runKanban({ query: `{ board { task(id: "fix-the-login-bug") { assignees { id } } } }` })).data.board.task;
 const filters = {
   ready: "#READY",
   done: "#DONE",
-  bugsInReview: "#bug && %review",
-  afterDocs: "^write-the-docs && !#DONE",
+  bugsInReview: "#bug && column:review",
+  afterDocs: "@write-the-docs && !#DONE",
   high: "#HIGH",
   mine: "@" + login.assignees[0].id
 };
 const lists = {};
 for (const [name, filter] of Object.entries(filters)) {
   const r = await tools.kanban.runKanban({
-    query: `query($filter: String!) { board { tasks(filter: $filter) { nodes { title } } } }`,
+    query: `query($filter: String!) { board { tasks(filter: $filter) { items { title } } } }`,
     variables: { filter }
   });
-  lists[name] = r.data.board.tasks.nodes.map(t => t.title);
+  lists[name] = r.data.board.tasks.items.map(t => t.title);
 }
 return lists;
 ```
@@ -409,7 +387,7 @@ return lists;
 
 A task has no priority field. The place of the task in its column is its priority. `HIGH`, `MEDIUM`, and `LOW` come from that place. To change the priority, move the task with `moveTask` and `before` or `after` a different task. Give only one of `before`, `after`, and `ordinal`: two of them give `CONFLICTING_PLACEMENT`.
 
-A `priority` input of `addTask` or `updateTask` also moves the task in its column, and gives the warning `PRIORITY_IS_POSITION`. `moveTask` has no `priority` input. The case of the value does not matter.
+A `priority` input also moves the task in its column, and gives the warning `PRIORITY_IS_POSITION`:
 
 | `priority` value | Move |
 |---|---|
@@ -424,8 +402,8 @@ const r = await tools.kanban.runKanban({
     addTask(input: { title: "Fix the crash", tags: ["bug"], priority: "urgent" }) { title }
   }`
 });
-const todo = await tools.kanban.runKanban({ query: `{ board { tasks(filter: "%todo") { nodes { title virtualTags } } } }` });
-return { warnings: r.extensions.warnings.map(w => w.code), todo: todo.data.board.tasks.nodes };
+const todo = await tools.kanban.runKanban({ query: `{ board { tasks(filter: "column:todo") { items { title virtualTags } } } }` });
+return { warnings: r.extensions.warnings.map(w => w.code), todo: todo.data.board.tasks.items };
 ```
 
 ```json
@@ -434,9 +412,9 @@ return { warnings: r.extensions.warnings.map(w => w.code), todo: todo.data.board
 
 ## Tags
 
-- `tagTask` and `untagTask` take the task `id` and a `tags` list. They add and remove only these tags. `addTask` and `updateTask` take a full `tags` list. A tag that the board does not have is made.
+- `tagTask` and `untagTask` add and remove tags. `addTask` takes the first `tags` of a new task. `updateTask` takes `addTags` and `removeTags`, and changes only the tags that it names. A tag that the board does not have is made.
 - A `#tag` in the body is also a tag. `untagTask` also removes it from the body.
-- `renameTag` with `from` and `to` renames a tag. The old name then points to the new tag.
+- `updateTag` with a `name` of a new slug renames a tag. The old name then points to the new tag.
 
 ```js
 const r = await tools.kanban.runKanban({
@@ -452,6 +430,58 @@ return r.data;
 {"tagTask":{"tags":[{"name":"bug"},{"name":"release"}]},"untagTask":{"tags":[{"name":"release"}]}}
 ```
 
+## Undo and redo
+
+- `undoChange(input: {})` with no `txn` reverses your newest transaction that is not undone. Your actor is the actor of your session, so `undoChange` does not reverse the work of a different session.
+- `redoChange(input: {})` reverses your newest `undoChange`.
+- `history` lists the transactions, newest first. To reverse a given transaction, give its `txn`: `undoChange(input: { txn: "<txn>" })`.
+- A later change to the same data gives `UNDO_CONFLICT`. Read the later transactions in the message before you use `force: true`.
+
+```js
+await tools.kanban.runKanban({ query: `mutation { addTask(input: { title: "A wrong task" }) { title } }` });
+const undo = await tools.kanban.runKanban({ query: `mutation { undoChange(input: {}) { ops } }` });
+const history = await tools.kanban.runKanban({ query: `{ board { history(first: 2) { items { ops undone } } } }` });
+const deleted = await tools.kanban.runKanban({ query: `{ board { tasks(filter: "is:deleted") { items { title } } } }` });
+const redo = await tools.kanban.runKanban({ query: `mutation { redoChange(input: {}) { ops } }` });
+const back = await tools.kanban.runKanban({ query: `{ board { task(id: "a-wrong-task") { title } } }` });
+return {
+  undo: undo.data.undoChange.ops,
+  history: history.data.board.history.items,
+  deleted: deleted.data.board.tasks.items.map(t => t.title),
+  redo: redo.data.redoChange.ops,
+  back: back.data.board.task.title
+};
+```
+
+```json
+{"back":"A wrong task","deleted":["A wrong task"],"history":[{"ops":["undoChange"],"undone":false},{"ops":["addTask"],"undone":true}],"redo":["redoChange"],"undo":["undoChange"]}
+```
+
 ## Forgiving names
 
-The tool accepts a name that is close enough, for example `createTask`, `task_id`, `labels`, or `status`. It changes the name to the canonical name, and `extensions.rewrites` tells you the change. Use the canonical names of this skill: a name that is close to two names gives `AMBIGUOUS_NAME`. The tool removes a parameter of the old Rust kanban that it does not have (for example `project`, `due`, or `exclude_done`). The call continues, and a warning tells you what to use.
+`tasks`, `task`, and `searchTasks` are also root fields. Each one takes `board`, and no `board` reads the current board. `removeTask` deletes a task (it becomes a tombstone), and `removeTasks` deletes a list of tasks in one transaction.
+
+The tool accepts a name that is close enough, for example `createTask`, `task_id`, `labels`, or `status`. It rewrites the name to the canonical name, and `extensions.rewrites` tells you the change. Use the canonical names of this skill: a name that is close to two names gives `AMBIGUOUS_NAME`. A removed parameter of the old Rust kanban (for example `project` or `due`) gives the warning `REMOVED_PARAMETER`, and the call ignores it.
+
+## Guidelines
+
+- Do each subtask. Do not skip a subtask, and do not check it off before you do the work.
+- When a task is blocked or not clear, record it in a comment.
+- Run the tests after each subtask.
+- Move the task to review only when each subtask is done and the tests pass.
+- When you find new work, add a new task. Do not keep it only in your memory.
+
+## The operations in one script
+
+This script adds a task with `addTask`, reads it with `listTasks` and a filter, and changes its tags with `editTask`.
+
+```js
+const added = await tools.kanban.addTask({ title: "Try the tool", tags: ["demo"] });
+const page = await tools.kanban.listTasks({ filter: "#demo" });
+const edited = await tools.kanban.editTask({ id: added.id, addTags: ["tried"], removeTags: ["demo"] });
+return { listed: page.items.map(t => t.title), tags: edited.tags.map(t => t.name) };
+```
+
+```json
+{"listed":["Try the tool"],"tags":["tried"]}
+```
