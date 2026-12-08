@@ -15,7 +15,7 @@ $ARGUMENTS
 {% if tools.kanban.enabled %}
 ## Kanban
 
-Load the `kanban` skill now, before you do other work. It tells you how to call the kanban tool.
+Load the `kanban` skill now, before you do other work. It tells you how to work with the kanban board.
 
 Use the kanban board in each step of this skill.
 

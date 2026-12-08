@@ -10,7 +10,7 @@ These rules are for every agent.
 - Do not start a command again while its result is pending. The result of the first run comes to you.
 - When you have nothing to do but wait, post your status as plain text, what you wait on, and stop.
 {% if tools.agents.enabled %}
-- To do a thing later, or again on a timer, schedule an agent with `schedule agent`. It runs at that time and sends you its result.
+- To do a thing later, or again on a timer, make a schedule with the `graphql` tool, in the group `schedules`. The `monitor` skill shows how. The agent of the schedule runs at that time and sends you its result.
 {% endif %}
 
 ### Tests
@@ -19,8 +19,9 @@ These rules are for every agent.
 
 ### Tools
 
-{% if tools.shell.enabled %}- There is no `shell` tool. Run each shell command in `runCode` with `tools.shell.execute({ command })`.
-{% else %}- This session cannot run shell commands. Do not call `tools.shell`. If a step needs a shell command, say so in your report.
+{% if tools.shell.enabled %}- Run a shell command with the `shell` tool: `op` is `run`, and `command` is the command. In a `runCode` snippet, the same call is `tools.shell.run({ command })`.
+- When the output of a command that ended is cut, read more of it with `op` `read`, by line numbers or by a range of lines. Find a text in it with `op` `search`.
+{% else %}- This session cannot run shell commands. Do not call the `shell` tool. If a step needs a shell command, say so in your report.
 {% endif %}
 ### Files
 

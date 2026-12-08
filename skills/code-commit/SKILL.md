@@ -8,10 +8,12 @@ license: MIT OR Apache-2.0
 
 Make a git commit with a good Conventional Commit message.
 
-Run each git command with `tools.shell.execute`:
+Run each git command with the `shell` tool. The `op` is `run`, and `command` is the command, for example `git status --short`.
+
+In a `runCode` snippet, the same call is:
 
 ```js
-return await tools.shell.execute({ command: "git status --short" });
+return await tools.shell.run({ command: "git status --short" });
 ```
 
 ## Scope
