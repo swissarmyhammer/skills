@@ -11,8 +11,24 @@ comments:
     - found: code-debugging still says to read `git diff` with no shell guard; new card ^7vzgzvh.
     - next: /review. Not committed.
   timestamp: 2026-12-10T19:59:41.070922+00:00
-position_column: doing
-position_ordinal: '80'
+- actor: claude-code
+  id: 01m9grpnhpctk6zy24p14q81ew
+  text: |-
+    ### review — clean
+    - evidence: `review sha HEAD~1..HEAD` (41dc06b) — 0 findings, 0 confirmed, 0 refuted. 0 files reviewed, 8 not reviewed: no validator matched skills/code-debugging/SKILL.md or skills/code-map/SKILL.md; 6 .kanban/ files excluded by .reviewignore. The clean outcome means no open findings, not that the engine analyzed the two skill files.
+    - next: none. Card moved to done.
+  timestamp: 2026-12-10T20:00:51.254461+00:00
+- actor: claude-code
+  id: 01m9grqcbq4zy63sq9710adwys
+  text: |-
+    ### finish iteration 1 — clean
+    - implement: changed — 2 files
+    - test: green — Stencil 0.15.1, 8 of 8 renders
+    - commit: 41dc06b (read by hand, pushed)
+    - review: clean — 0 findings; the engine matched no validator to these .md files
+  timestamp: 2026-12-10T20:01:14.615964+00:00
+position_column: done
+position_ordinal: '8980'
 title: Guard the code context verbs in code-map and code-debugging
 ---
 ## Why

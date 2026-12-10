@@ -15,7 +15,7 @@ Do the four phases in sequence. Complete each phase before you start the next ph
 ## Phase 1: Find the cause
 
 1. **Read the error.** Read all of the error message, the warnings, and the stack trace. Write down the file, the line, and the error code.
-2. **Examine the recent changes.** Read `git diff` and the recent commits. Look for new dependencies, configuration changes, and differences in the environment.
+2. **Examine the recent changes.** {% if tools.shell.enabled %}Read `git diff` and the recent commits. Look for new dependencies, configuration changes, and differences in the environment.{% else %}This session has no shell. Run no git command. Use `tools.files.read` to read the files that the error names, and look in them for new dependencies and configuration changes. You cannot read the diff or the recent commits. Say in your report that you did not read them.{% endif %}
 3. **Trace the bad value back to its source.** Use the `code-analyzing` verbs:
 {% if tools.codeContext.enabled %}
    - `getSymbol` gives the source of the function that fails.
@@ -28,7 +28,7 @@ Do the four phases in sequence. Complete each phase before you start the next ph
 {% endif %}
 
    Go back through the callers until you find where the bad value starts. The fix goes there, not where the error shows.
-4. **In a system with many components, find the component that fails.** Examples are CI → build → signing, and API → service → database. At each boundary, log the data that goes in, the data that comes out, and the configuration. Run one time. Then examine only the component where the data becomes bad.
+4. **In a system with many components, find the component that fails.** Examples are CI → build → signing, and API → service → database. {% if tools.shell.enabled %}At each boundary, log the data that goes in, the data that comes out, and the configuration. Run one time. Then examine only the component where the data becomes bad.{% else %}At each boundary, use `tools.files.read` to read the code that handles the data that goes in, the data that comes out, and the configuration. This session has no shell, so you cannot run the system. Say in your report that you did not run it. Then examine only the component where the data becomes bad.{% endif %}
 
 ## Phase 2: Compare with code that works
 
@@ -45,5 +45,5 @@ Do the four phases in sequence. Complete each phase before you start the next ph
 
 ## Phase 4: Test the hypotheses
 
-1. Write a test that fails because of the root cause. Follow the `code-tdd` skill.
+1. Write a test that fails because of the root cause. Follow the `code-tdd` skill.{% if not tools.shell.enabled %} This session has no shell, so you cannot run the test. Say in your report that you did not run it.{% endif %}
 2. Make one change at the root cause. Do not make more than one change at a time.
