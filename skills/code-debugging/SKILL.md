@@ -17,16 +17,22 @@ Do the four phases in sequence. Complete each phase before you start the next ph
 1. **Read the error.** Read all of the error message, the warnings, and the stack trace. Write down the file, the line, and the error code.
 2. **Examine the recent changes.** Read `git diff` and the recent commits. Look for new dependencies, configuration changes, and differences in the environment.
 3. **Trace the bad value back to its source.** Use the `code-analyzing` verbs:
+{% if tools.codeContext.enabled %}
    - `getSymbol` gives the source of the function that fails.
    - `getCallgraph({ symbol, direction: "inbound" })` and `getInboundCalls` give its callers.
    - `getReferences` gives each use of the value.
+{% else %}
+   - `tools.files.grep` for the name of the function that fails gives where it is. `tools.files.read` gives its source.
+   - `tools.files.grep` for the name of the function gives its callers.
+   - `tools.files.grep` for the name of the value gives each use of the value.
+{% endif %}
 
    Go back through the callers until you find where the bad value starts. The fix goes there, not where the error shows.
 4. **In a system with many components, find the component that fails.** Examples are CI → build → signing, and API → service → database. At each boundary, log the data that goes in, the data that comes out, and the configuration. Run one time. Then examine only the component where the data becomes bad.
 
 ## Phase 2: Compare with code that works
 
-1. Find code in the same repository that is similar and that works. Use `searchSymbol` and `grepCode`.
+1. Find code in the same repository that is similar and that works. {% if tools.codeContext.enabled %}Use `searchSymbol` and `grepCode`.{% else %}Use `tools.files.grep` and `tools.files.glob`.{% endif %}
 2. If you use a pattern, read all of the reference code. Do not read only a part of it.
 3. List each difference between the code that works and the code that fails. Do not ignore a small difference.
 4. Find what the code needs: other components, settings, configuration, and the environment.

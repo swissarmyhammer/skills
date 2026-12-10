@@ -39,8 +39,28 @@ comments:
     - seen, not changed: `agents/default/AGENT.md` and `_partials/house-rules.md` use `tools.ask.enabled`, but `ConfiguredTemplateGroups` of ACPAgent ff2295dd has no `ask` key, thus those blocks do not render on that host.
     - next: review and commit the sandbox changes. Do the rest when the coordinator releases step 5 and ACPAgent mounts the new surface.
   timestamp: 2026-12-10T19:57:15.145653+00:00
-position_column: doing
-position_ordinal: '80'
+- actor: claude-code
+  id: 01m9grjkwx77mep083203a4mxh
+  text: |-
+    ### review — clean
+    - evidence: `review sha HEAD~1..HEAD` (c435acd, the sandboxed-mode item): 0 findings, 0 confirmed, 0 refuted. The engine reviewed 0 of 12 files: 8 under `.kanban/` are excluded by `.reviewignore`, and no validator matches `skills/code-analyzing/SKILL.md`, `skills/code-analyzing/references/rust.md`, `skills/code-commit/SKILL.md`, `skills/code-test/SKILL.md`. Thus `clean` means no findings, not that a validator read these texts.
+    - next: the card is not done; moved back to `todo`. It has three waits:
+      1. The code_context operations that code-analyzing does not list wait for FoundationModelsCodeContext step 5 (^w0vzrv0).
+      2. The kanban part is on the unmerged branch `kanban-graphql-form` (tip 6c58197) and waits for a host (FoundationModelsACPAgent) release that moves to the new Kanban main.
+      3. The monitor part is on the unmerged branch `monitor-schedules-graphql` (tip c8c936e) and waits for a host (FoundationModelsACPAgent) release that mounts `schedules` in the `graphql` tool.
+  timestamp: 2026-12-10T19:58:38.493910+00:00
+- actor: claude-code
+  id: 01m9grk1dnaztpx2f7z4avs7a0
+  text: |-
+    ### finish iteration 1 — stuck
+    - implement: changed (sandboxed-mode item, 4 files); the rest stuck
+    - test: green — Stencil 0.15.1, 12 of 12 renders
+    - commit: c435acd (read and pushed)
+    - review: clean — 0 findings; the engine reviewed 0 files (no validator matches these .md files), so the diff was read by hand
+    - stuck on: CodeContext step 5 (^w0vzrv0, not on origin/main 9006489); `kanban-graphql-form` 6c58197 and `monitor-schedules-graphql` c8c936e wait for the ACPAgent release
+  timestamp: 2026-12-10T19:58:52.341530+00:00
+position_column: todo
+position_ordinal: '8180'
 title: Texts for the tools that a session gets and no text names
 ---
 ## Why

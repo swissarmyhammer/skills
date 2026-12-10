@@ -2,7 +2,7 @@
 name: code-map
 description: Use when the user says "map", "architecture", or "overview", or wants the structure of the codebase. Writes ARCHITECTURE.md with Mermaid diagrams.
 license: MIT OR Apache-2.0
-compatibility: Requires the `tools.code_context` verbs of a code-mode host such as FoundationModelsMultitool. The model calls them in the `runCode` tool.
+compatibility: Requires a code-mode host such as FoundationModelsMultitool. Uses the `tools.code_context` verbs when the session has them, and the `tools.files` verbs when it does not. The model calls them in the `runCode` tool.
 ---
 
 # Code Map
@@ -17,6 +17,7 @@ $ARGUMENTS
 
 ## Process
 
+{% if tools.codeContext.enabled %}
 Call the `tools.code_context` verbs in the `runCode` tool. The `code-analyzing` skill tells how they work.
 
 ### 1. Get the status of the index
@@ -38,8 +39,21 @@ Do not wait for the index. Use the results that the index has now. In the summar
 - **The dependencies of a key file:** `getBlastradius({ file: "<key file>", maxHops: 2 })`.
 
 If `getCallgraph` or `getBlastradius` gives nothing early in a session, call `getInboundCalls` at the entry points. It asks the language server, and it does not need the index.
+{% else %}
+This session has no code context. Do not call `tools.code_context`. Find the structure with the `tools.files` verbs in the `runCode` tool. The `code-analyzing` skill tells how.
 
-### 3. Write `ARCHITECTURE.md`
+### 1. Get the structure
+
+- **The projects:** find the marker file of each project with `tools.files.glob`, for example `Package.swift`, `Cargo.toml`, `package.json`, `go.mod`, or `pyproject.toml`. "Project detection" in the `code-analyzing` skill tells how.
+- **The size:** list the source files of each project with `tools.files.glob`, and count them.
+- **The entry points:** read the manifest of each project with `tools.files.read`. Find the entry files with `tools.files.glob`, for example `main.swift`, `main.rs`, `lib.rs`, `index.ts`, or `main.go`.
+- **The symbols of a module:** read the entry file with `tools.files.read`.
+- **The important types:** search for the declaration of a type, with the words of the project, with `tools.files.grep`.
+- **The calls from an entry point:** read the entry point, then search for each name that it calls with `tools.files.grep`.
+- **The dependencies of a key file:** search for the name of the module of the file, in the imports of the other files, with `tools.files.grep`.
+{% endif %}
+
+### {% if tools.codeContext.enabled %}3{% else %}2{% endif %}. Write `ARCHITECTURE.md`
 
 Write these sections. Each section has a Mermaid diagram where one is possible.
 
@@ -122,7 +136,7 @@ pie title Code by module
 | server | start | fn | The entry point |
 ```
 
-### 4. Report
+### {% if tools.codeContext.enabled %}4{% else %}3{% endif %}. Report
 
 ```
 Wrote ARCHITECTURE.md
@@ -131,14 +145,14 @@ Wrote ARCHITECTURE.md
 - [N] important types
 - [N] flows
 - [N] Mermaid diagrams
-- Index layers that were not complete: [list, or "none"]
-```
+{% if tools.codeContext.enabled %}- Index layers that were not complete: [list, or "none"]
+{% endif %}```
 
 ## Rules
 
 - Write to the root of the repository. Replace the file if it exists.
 - Each diagram must be valid Mermaid that shows correctly on GitHub.
 - Show the architecture, not the implementation.
-- Each statement must come from a verb result. Do not guess.
-- An empty call graph is not a fact about the code. Say which verb gave nothing, and draw the flows from the results that you have.
-- For a workspace with many projects, show the workspace first, then the important projects.
+- Each statement must come from {% if tools.codeContext.enabled %}a verb result{% else %}a file that you read or a search result{% endif %}. Do not guess.
+{% if tools.codeContext.enabled %}- An empty call graph is not a fact about the code. Say which verb gave nothing, and draw the flows from the results that you have.
+{% endif %}- For a workspace with many projects, show the workspace first, then the important projects.
