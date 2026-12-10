@@ -10,7 +10,7 @@ These rules are for every agent.
 - Do not start a command again while its result is pending. The result of the first run comes to you.
 - When you have nothing to do but wait, post your status as plain text, what you wait on, and stop.
 {% if tools.agents.enabled %}
-- To do a thing later, or again on a timer, schedule an agent with `schedule agent`. It runs at that time and sends you its result.
+- To do a thing later, or again on a timer, add a schedule: send `mutation { schedules { add(input: { … }) { id nextFiring } } }` to the `graphql` tool, as the monitor skill shows. It runs at that time and sends you its result.
 {% endif %}
 
 ### Tests
