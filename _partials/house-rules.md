@@ -22,6 +22,16 @@ These rules are for every agent.
 {% if tools.shell.enabled %}- There is no `shell` tool. Run each shell command in `runCode` with `tools.shell.execute({ command })`.
 {% else %}- This session cannot run shell commands. Do not call `tools.shell`. If a step needs a shell command, say so in your report.
 {% endif %}
+{% if tools.ask.enabled %}
+### Asking the user
+
+- Ask the user only for a decision that only the user can make, for example a choice between two designs, or a step that deletes work. Do not ask for a fact that you can find in the code, a file, or a tool.
+- Call the `ask` tool, for example `ask({ op: "confirm", message: "Delete the branch fix-login?" })`. The other values of `op` are `text`, `number`, `choose`, `choose many`, and `form`. In `runCode`, call `tools.ask.confirm({ message })`, and in the same way `tools.ask.text`, `.number`, `.choose`, `.chooseMany`, and `.form`.
+- The answer is `{ action, content, reason }`. Read `action` first:
+  - `accept`: the user answered, and `content` holds the answer. For `confirm`, `content` is `true` or `false`.
+  - `decline`: the user chose not to answer, and `reason` can say why. Do not do the step that needed the answer, and do not ask again.
+  - `cancel`: the user closed the question with no answer. Stop the step, and say in your report that it waits on the user.
+{% endif %}
 ### Files
 
 - Write scratch files, scripts, and logs outside the repository.
