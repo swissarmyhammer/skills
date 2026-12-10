@@ -32,7 +32,7 @@ An integration test is a file in `tests/`, or a crate of its own. Select it with
 
 ## Skipped tests
 
-Find each `#[ignore]` with `tools.code_context.grepCode({ pattern: "#\\[ignore" })`. Correct the test or delete it.
+Find each `#[ignore]`: search the Rust files for the pattern `#\[ignore`. Correct the test or delete it.
 
 ## A test that does not stop
 

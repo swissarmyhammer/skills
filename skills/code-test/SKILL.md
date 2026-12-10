@@ -2,11 +2,12 @@
 name: code-test
 description: Use when you need to run tests. Takes a scope (named tests, unit, integration, or project), or finds the scope from the change. Runs the tests and analyzes the results.
 license: MIT OR Apache-2.0
-compatibility: Requires the `tools.shell` and `tools.code_context` verbs of a code-mode host such as FoundationModelsMultitool. The model calls them in the `runCode` tool.
+compatibility: Requires the `tools.shell` verbs of a code-mode host such as FoundationModelsMultitool, and uses the `tools.code_context` verbs when the session has them. The model calls them in the `runCode` tool.
 ---
 
 # Test
 
+{% if tools.shell.enabled %}
 ## Scope
 
 The caller gives the scope of the run:
@@ -24,7 +25,7 @@ $ARGUMENTS
 
 If the caller gives no scope, find it yourself:
 
-1. Find the changed files with `git status --short`, or with `getBlastradius({ scope: "working" })`.
+1. Find the changed files with `git status --short`{% if tools.codeContext.enabled %}, or with `getBlastradius({ scope: "working" })`{% endif %}.
 2. Find the project of each changed file, and the test targets that cover it.
 3. Run the unit targets of those projects. Add an integration target only when the change is in the code of that integration.
 4. If there is no change, run the unit targets of each project.
@@ -35,13 +36,19 @@ Do not run more than the scope. Give the scope in the report.
 
 Do not guess the test command. Find it before you run a test.
 
+{% if tools.codeContext.enabled %}
 **Find the projects.** Call the verb in the `runCode` tool:
 
    ```js
    return await tools.code_context.detectProjects({});
    ```
 
-   The result gives the language and the directory of each project. It does not give a command. A workspace can have more than one project, for example a Rust crate and a TypeScript web app. Each project has its own test command. Run the command of each project in the scope.
+   The result gives the language and the directory of each project. It does not give a command.
+{% else %}
+**Find the projects.** Follow "Project detection" in the `code-analyzing` skill. It tells how to find the language and the directory of each project.
+{% endif %}
+
+A workspace can have more than one project, for example a Rust crate and a TypeScript web app. Each project has its own test command. Run the command of each project in the scope.
 
 **Find the command of each project.** Follow "Project detection" in the `code-analyzing` skill. It gives the reference file of each language, and the files of the repository that give the real command. In this skill, "the reference file of the language" is that file.
 
@@ -72,13 +79,23 @@ Do not guess the test command. Find it before you run a test.
 4. **Make a list of the failures and the warnings** from the output of step 1. This list is your work. Do not run the suite again to make the list.
 5. **Correct each failure and each warning on the list.** Before you change code, find the cause:
 
+{% if tools.codeContext.enabled %}
    ```js
    const source = await tools.code_context.getSymbol({ query: "<failing function>", maxResults: 1 });
    const callers = await tools.code_context.getCallgraph({ symbol: "<failing function>", direction: "inbound", maxDepth: 2 });
    return { source, callers };
    ```
 
-   If you change a shared symbol, use `getBlastradius({ file, symbol })` to find the tests in other locations that the change can break. After a correction, run only the tests that failed, one time. Do not run the scope after each correction.
+   If you change a shared symbol, use `getBlastradius({ file, symbol })` to find the tests in other locations that the change can break.
+{% else %}
+   ```js
+   return await tools.files.grep({ pattern: "<failing function>" });
+   ```
+
+   The matches show where the function is and what calls it. Read them with `tools.files.read`. If you change a shared symbol, the matches also show the tests in other locations that the change can break.
+{% endif %}
+
+   After a correction, run only the tests that failed, one time. Do not run the scope after each correction.
 6. **When the list is empty, run the scope one last time.** If there are new failures, go to step 4 with only the new failures.
 
 ## Report
@@ -130,3 +147,6 @@ Remove the cause. Sort the iteration, inject a clock, give a seed to the random 
 Report each failure. Do not leave a failure out because you think that your change did not cause it.
 
 A failure that was there before the change is a separate list in the report. To know this, run that one test on the original code, one time. Such a failure does not stop the task of the caller.
+{% else %}
+This session cannot run shell commands, thus you cannot run tests. Do not call `tools.shell`. Do not report `green` or `red`. Say in your report that the tests did not run.
+{% endif %}

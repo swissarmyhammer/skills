@@ -1,11 +1,12 @@
 ---
 name: code-analyzing
 description: Use to find and search code symbols, definitions, references, usage, and impact. Also use early in a session to find the project types and how to build, test, or format them.
-compatibility: Requires the `tools.code_context` verbs of a code-mode host such as FoundationModelsMultitool. The model calls them in the `runCode` tool.
+compatibility: Requires a code-mode host such as FoundationModelsMultitool. Uses the `tools.code_context` verbs when the session has them, and the `tools.files` verbs when it does not. The model calls them in the `runCode` tool.
 ---
 
 # Code Analyzing
 
+{% if tools.codeContext.enabled %}
 `tools.code_context` is structural code intelligence: an index of symbols, a
 call graph, and blast radius analysis, from tree-sitter LSP servers.
 
@@ -33,9 +34,22 @@ Return the part of the result that you need.
 const r = await tools.code_context.getSymbol({ query: "Model.save", maxResults: 3 });
 return r;
 ```
+{% else %}
+This session has no code context. Do not call `tools.code_context`. Find the
+code with the `tools.files` verbs in the `runCode` tool.
+
+| You want | Use |
+|---|---|
+| The files of a directory | `tools.files.glob({ pattern: "**/*.py", path: "src" })` |
+| The definition of a name | `tools.files.grep({ pattern: "class Name" })` |
+| The source of a function or a class | `tools.files.read({ path, offset, limit })` |
+| The callers and all uses of a name | `tools.files.grep({ pattern: "<name>" })` |
+| The tests for a symbol | `tools.files.grep({ pattern: "<name>", glob: "*test*" })` |
+{% endif %}
 
 ## Project detection
 
+{% if tools.codeContext.enabled %}
 **Call `detectProjects` early in your session**, before you change a file:
 
 ```js
@@ -45,6 +59,18 @@ return await tools.code_context.detectProjects({});
 The result gives one project for each language, from the marker file of that
 language, for example `Package.swift`, `Cargo.toml`, `pyproject.toml`,
 `setup.py`, `package.json` or `go.mod`.
+{% else %}
+**Find the projects early in your session**, before you change a file. Each
+project has a marker file, for example `Package.swift`, `Cargo.toml`,
+`pyproject.toml`, `setup.py`, `package.json` or `go.mod`. Find each marker file
+by its name:
+
+```js
+return await tools.files.glob({ pattern: "Package.swift" });
+```
+
+The marker file tells the `language` of the project.
+{% endif %}
 
 **Read the test rules of each language.** Read the reference file for the
 `language` of each project. It gives the test commands, the lint commands, how
@@ -83,6 +109,7 @@ The command of the repository is more important than the default command in
 the reference file. If the repository does not give a command, use the command
 of the reference file.
 
+{% if tools.codeContext.enabled %}
 ## The verbs
 
 ```js
@@ -121,10 +148,12 @@ await tools.code_context.getLspStatus({});
 await tools.code_context.detectProjects({});
 await tools.code_context.rebuildIndex({ layer: "treesitter" });
 ```
+{% endif %}
 
 
 ## Process
 
+{% if tools.codeContext.enabled %}
 1. **Orient.** Call `getStatus({})` to see the active layers. If
    `ARCHITECTURE.md` is at the project root, read it.
 2. **Survey.** Search wide with the words of the problem: `searchSymbol`. If
@@ -136,11 +165,22 @@ await tools.code_context.rebuildIndex({ layer: "treesitter" });
    `getReferences`.
 5. **Tests.** Find the tests of a symbol with
    `grepCode({ pattern: "<name>", filePattern: "*test*" })`.
+{% else %}
+1. **Orient.** If `ARCHITECTURE.md` is at the project root, read it.
+2. **Survey.** Search wide with the words of the problem: `tools.files.grep`.
+3. **Trace.** Read the source with `tools.files.read`. Search for each name that
+   the source calls, and for each caller.
+4. **Scope.** Search for the name of each symbol that you change. Read each
+   match.
+5. **Tests.** Find the tests of a symbol with
+   `tools.files.grep({ pattern: "<name>", glob: "*test*" })`.
+{% endif %}
 
-If the blast radius is a surprise, or the call graph goes to new code, go back
+{% if tools.codeContext.enabled %}If the blast radius is a surprise, or the call graph goes to new code,{% else %}If a search finds code that you did not expect,{% endif %} go back
 to step 2 with new words. Each loop must make the area smaller. After 3 loops
 with no result, stop. Tell the user what is not clear, and ask.
 
+{% if tools.codeContext.enabled %}
 ## How the results behave
 
 - A `grepCode` hit gives the innermost symbol that holds it. A hit in one
@@ -203,6 +243,7 @@ subtract 1.
 A result that holds source `text` with a `startLine` starts that text at
 `startLine`. Line `n` of the text, counted from 0, is line `startLine + n` of
 the file.
+{% endif %}
 
 ## Report
 
@@ -224,9 +265,9 @@ django/contrib/auth/__init__.py-65-    If the given credentials are valid, retur
 django/contrib/auth/views.py:88:        user = authenticate(self.request, **form.cleaned_data)
 ```
 
-For a call graph or a blast radius, give one line for each caller or each
-affected symbol, at the line of the call. A call graph node has no line. Get
-the line with `getSymbol` or `getInboundCalls`.
+For {% if tools.codeContext.enabled %}a call graph or a blast radius{% else %}the effect of a change{% endif %}, give one line for each caller or each
+affected symbol, at the line of the call.{% if tools.codeContext.enabled %} A call graph node has no line. Get
+the line with `getSymbol` or `getInboundCalls`.{% endif %}
 
 Give only the lines that answer the question. Do not give a full symbol when
 two lines show the answer.

@@ -8,6 +8,7 @@ license: MIT OR Apache-2.0
 
 Make a git commit with a good Conventional Commit message.
 
+{% if tools.shell.enabled %}
 Run each git command with `tools.shell.execute`:
 
 ```js
@@ -83,3 +84,6 @@ echo 'scratch_*.md' >> .gitignore
 echo '*.tmp' >> .gitignore
 git add .gitignore
 ```
+{% else %}
+This session cannot run shell commands, thus you cannot make a commit. Do not call `tools.shell`. Say in your report that the commit is not made.
+{% endif %}
