@@ -71,8 +71,15 @@ comments:
     - gates: (1) CodeContext step 5 (^w0vzrv0); (2) `kanban-graphql-form` 71fb56f and `monitor-schedules-graphql` 648e7ae held until TestudoApp main pins ACPAgent 9e021491 or later, then the coordinator sends the word (comment of 2026-12-10)
     - next: a person releases a gate; then run /finish on this card again
   timestamp: 2026-12-12T12:02:42.882530+00:00
-position_column: todo
-position_ordinal: '8180'
+- actor: claude-code
+  id: 01m9nmxc5q1apdge0kt5vcy0qb
+  text: |-
+    ### finish iteration 3 — closed on the coordinator's word
+    - reason: it waited on CodeContext step 5 and on the ACPAgent pin for the kanban and monitor branches; both gates are gone. The texts are on main 1dc2a1e in the final forms (code tool and group code, files without line anchors, shell run/read/search, paging on nextCursor, kanban and monitor in the graphql group form).
+    - review: not run through the engine (no validator matches these .md files); a render check by the Skills engine session is pending and its findings come as new work.
+  timestamp: 2026-12-12T17:30:48.887628+00:00
+position_column: done
+position_ordinal: 8b80
 title: Texts for the tools that a session gets and no text names
 ---
 ## Why
