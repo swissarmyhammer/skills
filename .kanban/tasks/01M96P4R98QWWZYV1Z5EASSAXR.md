@@ -59,6 +59,18 @@ comments:
     - review: clean — 0 findings; the engine reviewed 0 files (no validator matches these .md files), so the diff was read by hand
     - stuck on: CodeContext step 5 (^w0vzrv0, not on origin/main 9006489); `kanban-graphql-form` 6c58197 and `monitor-schedules-graphql` c8c936e wait for the ACPAgent release
   timestamp: 2026-12-10T19:58:52.341530+00:00
+- actor: claude-code
+  id: 01m9hb5mbesjdeynm9270cryd1
+  text: '2026-12-10, coordinator: hold `kanban-graphql-form` 71fb56f and `monitor-schedules-graphql` 648e7ae (both rebased on main) until TestudoApp''s main pins ACPAgent 9e021491 or later. Both forms are bound on 9e021491; the app''s pin a8047616 has neither. The coordinator sends the word at that pin; then merge and push both.'
+  timestamp: 2026-12-11T01:23:35.918257+00:00
+- actor: claude-code
+  id: 01m9n24kj2kev653ajgracb0hm
+  text: |-
+    ### finish iteration 2 — stuck
+    - implement: not run — every open part waits on an outside gate, so a run would be no-change
+    - gates: (1) CodeContext step 5 (^w0vzrv0); (2) `kanban-graphql-form` 71fb56f and `monitor-schedules-graphql` 648e7ae held until TestudoApp main pins ACPAgent 9e021491 or later, then the coordinator sends the word (comment of 2026-12-10)
+    - next: a person releases a gate; then run /finish on this card again
+  timestamp: 2026-12-12T12:02:42.882530+00:00
 position_column: todo
 position_ordinal: '8180'
 title: Texts for the tools that a session gets and no text names

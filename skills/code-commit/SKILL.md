@@ -9,10 +9,10 @@ license: MIT OR Apache-2.0
 Make a git commit with a good Conventional Commit message.
 
 {% if tools.shell.enabled %}
-Run each git command with `tools.shell.execute`:
+Run each git command with the `shell` tool. The `op` is `run`, and `command` is the command, for example `git status --short`. In a `runCode` snippet, the same call is:
 
 ```js
-return await tools.shell.execute({ command: "git status --short" });
+return await tools.shell.run({ command: "git status --short" });
 ```
 
 ## Scope
@@ -85,5 +85,5 @@ echo '*.tmp' >> .gitignore
 git add .gitignore
 ```
 {% else %}
-This session cannot run shell commands, thus you cannot make a commit. Do not call `tools.shell`. Say in your report that the commit is not made.
+This session cannot run shell commands, thus you cannot make a commit. Do not call the `shell` tool. Say in your report that the commit is not made.
 {% endif %}

@@ -2,12 +2,13 @@
 name: code-test
 description: Use when you need to run tests. Takes a scope (named tests, unit, integration, or project), or finds the scope from the change. Runs the tests and analyzes the results.
 license: MIT OR Apache-2.0
-compatibility: Requires the `tools.shell` verbs of a code-mode host such as FoundationModelsMultitool, and uses the `tools.code_context` verbs when the session has them. The model calls them in the `runCode` tool.
+compatibility: Requires the `shell` tool of a host such as FoundationModelsMultitool. Uses the `code` tool and the `graphql` tool, with the GraphQL group `code`, when the session has them.
 ---
 
 # Test
 
 {% if tools.shell.enabled %}
+
 ## Scope
 
 The caller gives the scope of the run:
@@ -25,7 +26,13 @@ $ARGUMENTS
 
 If the caller gives no scope, find it yourself:
 
-1. Find the changed files with `git status --short`{% if tools.codeContext.enabled %}, or with `getBlastradius({ scope: "working" })`{% endif %}.
+1. Find the changed files with `git status --short`.{% if tools.codeContext.enabled %} Or use the blast radius of the working tree, in the `graphql` tool. It gives the changed files and each file whose code calls the changed symbols:
+
+   ```graphql
+   { code { blastRadius(scope: "working") { files { path hops } symbols { qualifiedName file { path } } } } }
+   ```
+{% endif %}
+
 2. Find the project of each changed file, and the test targets that cover it.
 3. Run the unit targets of those projects. Add an integration target only when the change is in the code of that integration.
 4. If there is no change, run the unit targets of each project.
@@ -37,10 +44,10 @@ Do not run more than the scope. Give the scope in the report.
 Do not guess the test command. Find it before you run a test.
 
 {% if tools.codeContext.enabled %}
-**Find the projects.** Call the verb in the `runCode` tool:
+**Find the projects.** Call the `detect projects` operation of the `code` tool: `code({ op: "detect projects" })`, or in a `runCode` snippet:
 
    ```js
-   return await tools.code_context.detectProjects({});
+   return await tools.code.detectProjects({});
    ```
 
    The result gives the language and the directory of each project. It does not give a command.
@@ -77,22 +84,25 @@ A workspace can have more than one project, for example a Rust crate and a TypeS
 2. **Run the type check and the linter of each project in the scope**, except for named tests. Make warnings into errors.
 3. **Find the skipped tests and the ignored tests.** Correct or delete each one.
 4. **Make a list of the failures and the warnings** from the output of step 1. This list is your work. Do not run the suite again to make the list.
-5. **Correct each failure and each warning on the list.** Before you change code, find the cause:
-
+5. **Correct each failure and each warning on the list.** Before you change code, find the cause.
 {% if tools.codeContext.enabled %}
-   ```js
-   const source = await tools.code_context.getSymbol({ query: "<failing function>", maxResults: 1 });
-   const callers = await tools.code_context.getCallgraph({ symbol: "<failing function>", direction: "inbound", maxDepth: 2 });
-   return { source, callers };
+   Read the source of the failing function and its callers, two hops deep, in the `graphql` tool. For example, for a failure in `Greeter.greet`:
+
+   ```graphql
+   { code { symbol(name: "Greeter.greet") { items { file { path } startLine source callers { location { path line } symbol { qualifiedName callers { location { path line } symbol { qualifiedName } } } } } } } }
    ```
 
-   If you change a shared symbol, use `getBlastradius({ file, symbol })` to find the tests in other locations that the change can break.
+   If you change a shared symbol, find the tests in other locations that the change can break: the blast radius of the symbol, and the tests that name it. The `code-analyzing` skill tells how to walk further.
+
+   ```graphql
+   { code { blastRadius(paths: ["Sources/App/Greeter.swift"], symbol: "helper") { files { path hops } symbols { qualifiedName file { path } } } } }
+   ```
+
+   ```graphql
+   { code { grep(pattern: "greet\\(", glob: "*Tests*") { items { path line symbol { qualifiedName } } nextCursor } } }
+   ```
 {% else %}
-   ```js
-   return await tools.files.grep({ pattern: "<failing function>" });
-   ```
-
-   The matches show where the function is and what calls it. Read them with `tools.files.read`. If you change a shared symbol, the matches also show the tests in other locations that the change can break.
+   Search for the name of the failing function: `tools.files.search({ pattern: "<failing function>" })`. The matches show where the function is and what calls it. Read them with `tools.files.read`. If you change a shared symbol, the matches also show the tests in other locations that the change can break.
 {% endif %}
 
    After a correction, run only the tests that failed, one time. Do not run the scope after each correction.
@@ -123,7 +133,7 @@ Write one test to start.
 
 ### One test does not stop, and the suite does not finish
 
-Run the tests with a hard time limit for each test, and find the test that does not stop. The reference file of the language tells how to set the limit. If the runner has no limit, run one suspect test with the shell command `timeout`, for example `timeout 60 <command for one test>`.
+Run the tests with a hard time limit for each test, and find the test that does not stop. The reference file of the language tells how to set the limit. If the runner has no limit, run one suspect test with the shell command `timeout` and the period that the reference file or the repository names: `timeout <period> <command for one test>`. If neither names a period, ask the user for one.
 
 Run that one test again with more log output, for example `--verbose`, to find what it waits for. Correct the cause.
 
@@ -148,5 +158,5 @@ Report each failure. Do not leave a failure out because you think that your chan
 
 A failure that was there before the change is a separate list in the report. To know this, run that one test on the original code, one time. Such a failure does not stop the task of the caller.
 {% else %}
-This session cannot run shell commands, thus you cannot run tests. Do not call `tools.shell`. Do not report `green` or `red`. Say in your report that the tests did not run.
+This session cannot run shell commands, thus you cannot run tests. Do not call the `shell` tool. Do not report `green` or `red`. Say in your report that the tests did not run.
 {% endif %}

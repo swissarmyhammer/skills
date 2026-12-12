@@ -19,8 +19,9 @@ These rules are for every agent.
 
 ### Tools
 
-{% if tools.shell.enabled %}- There is no `shell` tool. Run each shell command in `runCode` with `tools.shell.execute({ command })`.
-{% else %}- This session cannot run shell commands. Do not call `tools.shell`. If a step needs a shell command, say so in your report.
+{% if tools.shell.enabled %}- Run a shell command with the `shell` tool: `op` is `run`, and `command` is the command. In a `runCode` snippet, the same call is `tools.shell.run({ command })`. A snippet gets every line of the output. Check `exitCode`.
+- A command that ran gives all its output, with no cap. When a direct call shows only the last lines, the note names the lines that are left: read them with `op` `read` and `commandID`, `start` and `end`. Find a text in the output with `op` `search`.
+{% else %}- This session cannot run shell commands. Do not call the `shell` tool. If a step needs a shell command, say so in your report.
 {% endif %}
 {% if tools.ask.enabled %}
 ### Asking the user
@@ -34,4 +35,5 @@ These rules are for every agent.
 {% endif %}
 ### Files
 
+- A list or a search gives one page: `items`, and `nextCursor` while more follow. A page can be short and still have a `nextCursor`. Call again with the `nextCursor` as `cursor` until it is gone.
 - Write scratch files, scripts, and logs outside the repository.

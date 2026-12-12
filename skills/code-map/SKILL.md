@@ -2,7 +2,7 @@
 name: code-map
 description: Use when the user says "map", "architecture", or "overview", or wants the structure of the codebase. Writes ARCHITECTURE.md with Mermaid diagrams.
 license: MIT OR Apache-2.0
-compatibility: Requires a code-mode host such as FoundationModelsMultitool. Uses the `tools.code_context` verbs when the session has them, and the `tools.files` verbs when it does not. The model calls them in the `runCode` tool.
+compatibility: Uses the `code` tool and the `graphql` tool, with the GraphQL group `code`, of a host such as FoundationModelsMultitool when the session has them, and the `files` tool when it does not.
 ---
 
 # Code Map
@@ -18,39 +18,62 @@ $ARGUMENTS
 ## Process
 
 {% if tools.codeContext.enabled %}
-Call the `tools.code_context` verbs in the `runCode` tool. The `code-analyzing` skill tells how they work.
+Use the `code` tool and the walks of the code graph in the `graphql` tool. The `code-analyzing` skill tells how they work. The examples below use the names of a small project: a file `Sources/App/Greeter.swift` and an entry point `welcome`. Use the names of your project.
 
 ### 1. Get the status of the index
 
-```js
-return await tools.code_context.getStatus({});
+```graphql
+{ code { status { filesWalked filesParsed filesEmbedded filesLspIndexed isDrained } lspStatus { command state } } }
 ```
 
 Do not wait for the index. Use the results that the index has now. In the summary, say which layers were not complete.
 
 ### 2. Get the structure
 
-- **The projects:** `detectProjects({})` gives each project, its language, and its directory.
-- **The size:** `getStatus({})` gives `totalFiles`, and the percent of the files that each index layer holds.
+- **The projects:** the `detect projects` operation of the `code` tool, `tools.code.detectProjects({})` in a `runCode` snippet, gives each project, its language, and its directory.
+- **The size:** `status` gives `filesWalked`, and the number of files that each index layer holds.
 - **The entry points:** read the manifest of each project, for example `Package.swift`, `Cargo.toml`, `package.json`, `go.mod`, or `pyproject.toml`. Find the entry files, for example `main.swift`, `main.rs`, `lib.rs`, `index.ts`, or `main.go`.
-- **The symbols of a module:** `listSymbol({ file: "<entry file>" })`.
-- **The important types:** `searchSymbol({ query: "<domain word>", kind: "type", maxResults: 50 })`. Use the words of the project.
-- **The calls from an entry point:** `getCallgraph({ symbol: "<entry point>", direction: "outbound", maxDepth: 2 })`.
-- **The dependencies of a key file:** `getBlastradius({ file: "<key file>", maxHops: 2 })`.
+- **The symbols of a module:** the outline of its entry file.
 
-If `getCallgraph` or `getBlastradius` gives nothing early in a session, call `getInboundCalls` at the entry points. It asks the language server, and it does not need the index.
+  ```graphql
+  { code { file(path: "Sources/App/Greeter.swift") { language symbols { qualifiedName kind startLine } } } }
+  ```
+
+- **The important types:** the standard search with the filter `kind:type`. Use the words of the project, and read each page.
+
+  ```graphql
+  { code { search(query: "greeter", filter: "kind:type") { items { qualifiedName file { path } startLine } total nextCursor } } }
+  ```
+
+- **The calls from an entry point:** nest `callees` to see two hops.
+
+  ```graphql
+  { code { symbol(name: "welcome") { items { qualifiedName callees { symbol { qualifiedName file { path } callees { symbol { qualifiedName file { path } } } } } } } } }
+  ```
+
+- **The code that depends on a key file:** its blast radius.
+
+  ```graphql
+  { code { blastRadius(paths: ["Sources/App/Greeter.swift"]) { files { path hops } symbols { qualifiedName file { path } } } } }
+  ```
+
+If `callees`, `callers` or `blastRadius` gives nothing early in a session, ask the language server at the entry point: the `callers` of a `Position`. It asks the running server now, so it does not wait for the index.
+
+```graphql
+{ code { position(path: "Sources/App/Greeter.swift", line: 2) { symbol { qualifiedName } callers { location { path line } symbol { qualifiedName } } } } }
+```
 {% else %}
-This session has no code context. Do not call `tools.code_context`. Find the structure with the `tools.files` verbs in the `runCode` tool. The `code-analyzing` skill tells how.
+This session has no code context. Do not call the `code` tool, and do not send the group `code` to the `graphql` tool. Find the structure with the `files` tool. The `code-analyzing` skill tells how.
 
 ### 1. Get the structure
 
-- **The projects:** find the marker file of each project with `tools.files.glob`, for example `Package.swift`, `Cargo.toml`, `package.json`, `go.mod`, or `pyproject.toml`. "Project detection" in the `code-analyzing` skill tells how.
-- **The size:** list the source files of each project with `tools.files.glob`, and count them.
-- **The entry points:** read the manifest of each project with `tools.files.read`. Find the entry files with `tools.files.glob`, for example `main.swift`, `main.rs`, `lib.rs`, `index.ts`, or `main.go`.
+- **The projects:** find the marker file of each project by name, for example `Package.swift`, `Cargo.toml`, `package.json`, `go.mod`, or `pyproject.toml`: `tools.files.search({ glob: "Package.swift" })`. "Project detection" in the `code-analyzing` skill tells how.
+- **The size:** list the source files of each project by name with `tools.files.search({ glob: "<pattern>", path: "<project folder>" })`, and count the items of each page. Read each page to its end: loop on `nextCursor`.
+- **The entry points:** read the manifest of each project with `tools.files.read`. Find the entry files by name, for example `main.swift`, `main.rs`, `lib.rs`, `index.ts`, or `main.go`.
 - **The symbols of a module:** read the entry file with `tools.files.read`.
-- **The important types:** search for the declaration of a type, with the words of the project, with `tools.files.grep`.
-- **The calls from an entry point:** read the entry point, then search for each name that it calls with `tools.files.grep`.
-- **The dependencies of a key file:** search for the name of the module of the file, in the imports of the other files, with `tools.files.grep`.
+- **The important types:** search for the declaration of a type, with the words of the project: `tools.files.search({ pattern: "<declaration>" })`.
+- **The calls from an entry point:** read the entry point, then search for each name that it calls.
+- **The dependencies of a key file:** search for the name of the module of the file, in the imports of the other files.
 {% endif %}
 
 ### {% if tools.codeContext.enabled %}3{% else %}2{% endif %}. Write `ARCHITECTURE.md`
@@ -81,7 +104,7 @@ graph TD
 ```
 ````
 
-**Important types and their relations** (`classDiagram`). Show the 10 to 20 most important types:
+**Important types and their relations** (`classDiagram`). Show the important types: each type that a module, a flow or the symbol index of this file names:
 
 ````markdown
 ```mermaid
@@ -153,6 +176,6 @@ Wrote ARCHITECTURE.md
 - Write to the root of the repository. Replace the file if it exists.
 - Each diagram must be valid Mermaid that shows correctly on GitHub.
 - Show the architecture, not the implementation.
-- Each statement must come from {% if tools.codeContext.enabled %}a verb result{% else %}a file that you read or a search result{% endif %}. Do not guess.
-{% if tools.codeContext.enabled %}- An empty call graph is not a fact about the code. Say which verb gave nothing, and draw the flows from the results that you have.
+- Each statement must come from {% if tools.codeContext.enabled %}a tool result or a graph result{% else %}a file that you read or a search result{% endif %}. Do not guess.
+{% if tools.codeContext.enabled %}- An empty call graph is not a fact about the code. Say which walk gave nothing, and draw the flows from the results that you have.
 {% endif %}- For a workspace with many projects, show the workspace first, then the important projects.
