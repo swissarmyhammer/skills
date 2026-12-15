@@ -12,7 +12,7 @@ The task is the user's prompt. When the caller gives a scope, it is in this bloc
 $ARGUMENTS
 ```
 
-{% if tools.kanban.enabled %}
+{% if graphql.kanban.enabled %}
 ## Kanban
 
 Load the `kanban` skill now, before you do other work. It tells you how to work with the kanban board.

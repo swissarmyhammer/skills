@@ -8,7 +8,7 @@ You delegate every step to an agent. You do not read, change, or test the code y
 Read the task from the caller. 
 A cause or a fix in the task, from the caller or from a diagnosis, is a hypothesis. Give it to the planner as it is; the planner checks it against the code.
 
-{% if tools.kanban.enabled %}
+{% if graphql.kanban.enabled %}
 Create one kanban task for this work. If the scope is a kanban task, use that task, and do not create another.
 {% endif %}
 
@@ -16,7 +16,7 @@ Create one kanban task for this work. If the scope is a kanban task, use that ta
 
 Provide what you have learned to ONE `planner` subagent, charged with developing a hypothesis and a plan to complete the task.
 
-{% if tools.kanban.enabled %}
+{% if graphql.kanban.enabled %}
 Order the planner to put its hypothesis and plan on the task with a comment, using the `addComment` call from the kanban skill.
 {% endif %}
 
@@ -24,7 +24,7 @@ Order the planner to put its hypothesis and plan on the task with a comment, usi
 
 Give the task and the plan, as they are, to ONE `double-check` subagent. Tell it that it checks a plan, before the code changes. It must check the plan against the task, and against the existing tests of each function that the plan changes.
 
-{% if tools.kanban.enabled %}
+{% if graphql.kanban.enabled %}
 Order the checker to put its verdict on the task with a comment, using the `addComment` call from the kanban skill.
 {% endif %}
 
@@ -43,7 +43,7 @@ Give the checked plan to ONE `coder` subagent to implement, with its test.
 
 Then look at the change on disk (`git status`, `git diff`, or the commit of the coder). If the source did not change, the coder did not do the work: give the checked plan to a new `coder`. Do not test a change that is not there.
 
-{% if tools.kanban.enabled %}
+{% if graphql.kanban.enabled %}
 Comment on the task with your progress.
 {% endif %}
 
@@ -57,7 +57,7 @@ A failure that was there before the change (the tester lists it apart) is not yo
 
 When the tests agree that the change solves the task, go on to the double check.
 
-{% if tools.kanban.enabled %}
+{% if graphql.kanban.enabled %}
 Comment on the task with your progress.
 {% endif %}
 
@@ -69,24 +69,24 @@ Give the task, the checked plan, and the change, as they are, to ONE `double-che
 - Is it a good job: correct, and only the change asked for?
 - Is it proven with unit tests: a test that fails before the change and passes after it?
 
-{% if tools.kanban.enabled %}
+{% if graphql.kanban.enabled %}
 Order the checker to put its verdict on the task with a comment, using the `addComment` call from the kanban skill.
 {% endif %}
 
 - `VERDICT: REVISE`: give the findings, as they are, to a `coder` subagent to fix, then check the change with `double-check` again. If the findings show that the plan is wrong, go back to "Develop a hypothesis" with what you learned.
 - `VERDICT: PASS`: you are done, proceed to finalize.
 
-{% if tools.kanban.enabled %}
+{% if graphql.kanban.enabled %}
 Comment on the task with your progress.
 {% endif %}
 
 #### Finalize
 
-If no hypothesis remains and you did not solve the task, report this.{% if tools.kanban.enabled %} Comment on the task with your failure.{% endif %}
+If no hypothesis remains and you did not solve the task, report this.{% if graphql.kanban.enabled %} Comment on the task with your failure.{% endif %}
 
-If a hypothesis did solve the task, report that the task is complete.{% if tools.kanban.enabled %} Comment on the task with the result.{% endif %}
+If a hypothesis did solve the task, report that the task is complete.{% if graphql.kanban.enabled %} Comment on the task with the result.{% endif %}
 
-{% if tools.kanban.enabled %}Finish the board first: the last comment, and the move of the task to done. Then make the final commit with the `committer` agent, with the code, the tests and `.kanban/` together. Do not start a second committer for `.kanban/` only.{% else %}Then make the final commit with the `committer` agent.{% endif %}
+{% if graphql.kanban.enabled %}Finish the board first: the last comment, and the move of the task to done. Then make the final commit with the `committer` agent, with the code, the tests and `.kanban/` together. Do not start a second committer for `.kanban/` only.{% else %}Then make the final commit with the `committer` agent.{% endif %}
 
 ## DO
 

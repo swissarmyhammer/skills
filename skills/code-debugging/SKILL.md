@@ -17,7 +17,7 @@ Do the four phases in sequence. Complete each phase before you start the next ph
 1. **Read the error.** Read all of the error message, the warnings, and the stack trace. Write down the file, the line, and the error code.
 2. **Examine the recent changes.** {% if tools.shell.enabled %}Read `git diff` and the recent commits. Look for new dependencies, configuration changes, and differences in the environment.{% else %}This session has no shell. Run no git command. Use `tools.files.read` to read the files that the error names, and look in them for new dependencies and configuration changes. You cannot read the diff or the recent commits. Say in your report that you did not read them.{% endif %}
 3. **Trace the bad value back to its source.** Use the `code-analyzing` skill:
-{% if tools.codeContext.enabled %}
+{% if tools.code.enabled %}
    - `symbol(name:)` in the group `code` of the `graphql` tool gives the source of the function that fails, with its `source`.
    - `callers` of that symbol gives its callers. The `callers` of a position asks the language server.
    - `references` of a position gives each use of the value.
@@ -32,7 +32,7 @@ Do the four phases in sequence. Complete each phase before you start the next ph
 
 ## Phase 2: Compare with code that works
 
-1. Find code in the same repository that is similar and that works. {% if tools.codeContext.enabled %}Use the `search symbols` operation of the `code` tool, and `grep` in the group `code`.{% else %}Search by text with `tools.files.search({ pattern })`, and by name with `tools.files.search({ glob })`.{% endif %}
+1. Find code in the same repository that is similar and that works. {% if tools.code.enabled %}Use the `search symbols` operation of the `code` tool, and `grep` in the group `code`.{% else %}Search by text with `tools.files.search({ pattern })`, and by name with `tools.files.search({ glob })`.{% endif %}
 2. If you use a pattern, read all of the reference code. Do not read only a part of it.
 3. List each difference between the code that works and the code that fails. Do not ignore a small difference.
 4. Find what the code needs: other components, settings, configuration, and the environment.

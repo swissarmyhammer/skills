@@ -17,7 +17,7 @@ $ARGUMENTS
 
 ## Process
 
-{% if tools.codeContext.enabled %}
+{% if tools.code.enabled %}
 Use the `code` tool and the walks of the code graph in the `graphql` tool. The `code-analyzing` skill tells how they work. The examples below use the names of a small project: a file `Sources/App/Greeter.swift` and an entry point `welcome`. Use the names of your project.
 
 ### 1. Get the status of the index
@@ -76,7 +76,7 @@ This session has no code context. Do not call the `code` tool, and do not send t
 - **The dependencies of a key file:** search for the name of the module of the file, in the imports of the other files.
 {% endif %}
 
-### {% if tools.codeContext.enabled %}3{% else %}2{% endif %}. Write `ARCHITECTURE.md`
+### {% if tools.code.enabled %}3{% else %}2{% endif %}. Write `ARCHITECTURE.md`
 
 Write these sections. Each section has a Mermaid diagram where one is possible.
 
@@ -159,7 +159,7 @@ pie title Code by module
 | server | start | fn | The entry point |
 ```
 
-### {% if tools.codeContext.enabled %}4{% else %}3{% endif %}. Report
+### {% if tools.code.enabled %}4{% else %}3{% endif %}. Report
 
 ```
 Wrote ARCHITECTURE.md
@@ -168,7 +168,7 @@ Wrote ARCHITECTURE.md
 - [N] important types
 - [N] flows
 - [N] Mermaid diagrams
-{% if tools.codeContext.enabled %}- Index layers that were not complete: [list, or "none"]
+{% if tools.code.enabled %}- Index layers that were not complete: [list, or "none"]
 {% endif %}```
 
 ## Rules
@@ -176,6 +176,6 @@ Wrote ARCHITECTURE.md
 - Write to the root of the repository. Replace the file if it exists.
 - Each diagram must be valid Mermaid that shows correctly on GitHub.
 - Show the architecture, not the implementation.
-- Each statement must come from {% if tools.codeContext.enabled %}a tool result or a graph result{% else %}a file that you read or a search result{% endif %}. Do not guess.
-{% if tools.codeContext.enabled %}- An empty call graph is not a fact about the code. Say which walk gave nothing, and draw the flows from the results that you have.
+- Each statement must come from {% if tools.code.enabled %}a tool result or a graph result{% else %}a file that you read or a search result{% endif %}. Do not guess.
+{% if tools.code.enabled %}- An empty call graph is not a fact about the code. Say which walk gave nothing, and draw the flows from the results that you have.
 {% endif %}- For a workspace with many projects, show the workspace first, then the important projects.

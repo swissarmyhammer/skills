@@ -26,7 +26,7 @@ $ARGUMENTS
 
 If the caller gives no scope, find it yourself:
 
-1. Find the changed files with `git status --short`.{% if tools.codeContext.enabled %} Or use the blast radius of the working tree, in the `graphql` tool. It gives the changed files and each file whose code calls the changed symbols:
+1. Find the changed files with `git status --short`.{% if tools.code.enabled %} Or use the blast radius of the working tree, in the `graphql` tool. It gives the changed files and each file whose code calls the changed symbols:
 
    ```graphql
    { code { blastRadius(scope: "working") { files { path hops } symbols { qualifiedName file { path } } } } }
@@ -43,7 +43,7 @@ Do not run more than the scope. Give the scope in the report.
 
 Do not guess the test command. Find it before you run a test.
 
-{% if tools.codeContext.enabled %}
+{% if tools.code.enabled %}
 **Find the projects.** Call the `detect projects` operation of the `code` tool: `code({ op: "detect projects" })`, or in a `runCode` snippet:
 
    ```js
@@ -85,7 +85,7 @@ A workspace can have more than one project, for example a Rust crate and a TypeS
 3. **Find the skipped tests and the ignored tests.** Correct or delete each one.
 4. **Make a list of the failures and the warnings** from the output of step 1. This list is your work. Do not run the suite again to make the list.
 5. **Correct each failure and each warning on the list.** Before you change code, find the cause.
-{% if tools.codeContext.enabled %}
+{% if tools.code.enabled %}
    Read the source of the failing function and its callers, two hops deep, in the `graphql` tool. For example, for a failure in `Greeter.greet`:
 
    ```graphql

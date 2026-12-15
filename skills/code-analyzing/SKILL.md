@@ -6,7 +6,7 @@ compatibility: Uses the `code` tool and the `graphql` tool, with the GraphQL gro
 
 # Code Analyzing
 
-{% if tools.codeContext.enabled %}
+{% if tools.code.enabled %}
 The code of the session folder is a graph: files, symbols and positions, from
 an index of tree-sitter and the language servers. You read it in two ways:
 
@@ -59,7 +59,7 @@ A search gives one page: `items`, and a `nextCursor` while more follow. Read eac
 
 ## Project detection
 
-{% if tools.codeContext.enabled %}
+{% if tools.code.enabled %}
 **Call `detect projects` early in your session**, before you change a file:
 
 ```js
@@ -119,7 +119,7 @@ The command of the repository is more important than the default command in
 the reference file. If the repository does not give a command, use the command
 of the reference file.
 
-{% if tools.codeContext.enabled %}
+{% if tools.code.enabled %}
 ## Walks of the code graph
 
 The `graphql` tool runs one document and gives `data` and `errors`. In a
@@ -398,7 +398,7 @@ django/contrib/auth/__init__.py-65-    If the given credentials are valid, retur
 django/contrib/auth/views.py:88:        user = authenticate(self.request, **form.cleaned_data)
 ```
 
-{% if tools.codeContext.enabled %}
+{% if tools.code.enabled %}
 For a call graph or a blast radius, give one line for each caller or each
 affected symbol, at the line of the call. Each edge of `callers` has the
 `location` of the call. For a symbol of a blast radius, give its `startLine`.
@@ -417,4 +417,4 @@ After the lines, tell these three things:
 - **What it affects:** the blast radius of a change.
 
 If you cannot tell all three, the analysis is not complete. Go back to the
-{% if tools.codeContext.enabled %}graph{% else %}files{% endif %}. Do not fill a gap with a guess.
+{% if tools.code.enabled %}graph{% else %}files{% endif %}. Do not fill a gap with a guess.
