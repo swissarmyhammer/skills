@@ -8,13 +8,15 @@ swissarmyhammer agent skills, agents and default model profiles.
   reads. Each skill is a direct child of `skills/`, which is one layer root.
   The shared Stencil partials are in `_partials/` at the root.
 - `agents/` holds the agents.
-- `profiles/` holds the model profiles (`large.yaml`, `medium.yaml` and
-  `small.yaml`) that FoundationModelsACPAgent reads. Each profile has the key
-  `requires:`, the lowest FoundationModelsACPAgent version that can load it.
-  The agent does not list a profile that it cannot load. A profile's
-  `description` says what the profile is: the model, its precision and its
-  draft head. It gives no memory figure: the agent computes what the profile
-  needs and whether it fits this Mac.
+- `profiles/` holds the model profiles that FoundationModelsACPAgent reads,
+  from the largest to the smallest: `xxlarge.yaml`, `xlarge.yaml` and
+  `large.yaml` (Qwen4 35B-A3B at 8, 4 and 3 bits), `medium.yaml` (Qwen3.8 27B)
+  and `small.yaml` (Qwen3.5 9B). Each profile has the key `requires:`, the
+  lowest FoundationModelsACPAgent version that can load it. The agent does
+  not list a profile that it cannot load. A profile's `description` says what
+  the profile is: the model, its precision and its draft head. It gives no
+  memory figure: the agent computes what the profile needs and whether it
+  fits this Mac.
 
 The marketplace is only this folder. It has no catalog file: the host scans
 `skills/`, `agents/` and `profiles/` to find the skills, the agents and the
@@ -31,7 +33,14 @@ folders to find them.
 
 The key `defaultProfiles:` in the front matter lists the ids of the
 marketplace's default profiles (each id is a file name in `profiles/` without
-`.yaml`), largest first: `[large, medium, small]`. The agent picks the first
-default profile that fits this Mac, and the last one is the smallest. A
-marketplace without the key has no default profiles. An id that names no file
-is an error for that marketplace.
+`.yaml`), largest first: `[xxlarge, xlarge, large, medium, small]`. The agent
+picks the first default profile that fits this Mac with a context window of
+64,000 tokens or more, and the last one is the smallest. When none fits, the
+agent has no default profile: it starts no local model, and it does not run
+the smallest one. A marketplace without the key has no default profiles. An
+id that names no file is an error for that marketplace.
+
+## Requirements
+
+- A Mac with 16 GB of memory or more. `small` is the default profile of a
+  16 GB Mac.

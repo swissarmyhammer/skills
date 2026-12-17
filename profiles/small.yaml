@@ -1,17 +1,21 @@
-# The default profile `small`: Qwen4 35B-A3B (mixture of experts, 3B active)
-# in the oQ3e 3-bit checkpoint, the smallest Qwen4 checkpoint with an MTP
-# head, with an 8-bit KV cache. The agent computes the memory that the
-# profile needs and whether it fits this Mac; this file states no figure.
-# Its MTP head is in the same checkpoint, so the drafter names the target's
-# own repo: Extras treats a drafter equal to the target's checkpoint as
-# in-checkpoint, and with no drafter key MTP is off. Each key that this file
-# leaves out takes the default of Router's `ProfileDefinition`: `flash` is the
-# `standard` list, and `embedding`, `decision` and `decisionContext` are the
-# defaults of Router.
-description: Qwen4 35B-A3B at 3 bits (oQ3e) with its built-in MTP head, the smallest Qwen4 checkpoint with one. Only 3B of its 35B parameters run for each token, so it answers fast.
+# The default profile `small`: Qwen3.5 9B at 4 bits with its MTP drafter and
+# an 8-bit KV cache. It is the smallest default profile. The agent computes
+# the memory that the profile needs and whether it fits this Mac; this file
+# states no figure.
+# The 9B decides for itself: the `decision` list names the same model as the
+# `standard` list, entry for entry, drafter included. The agent then loads the
+# model once for both slots, and loads no separate decision model. The other
+# default profiles name no `decision` and take the decision model of Router.
+# Each key that this file leaves out takes the default of Router's
+# `ProfileDefinition`: `flash` is the `standard` list, and `embedding` and
+# `decisionContext` are the defaults of Router.
+description: Qwen3.5 9B at 4 bits with its MTP drafter. It also makes the decisions of the agent, so it runs with the least memory of the default profiles.
 standard:
-  - repo: mlx-community/Qwen4-35B-A3B-oQ3e-mtp
-    drafter: mlx-community/Qwen4-35B-A3B-oQ3e-mtp
+  - repo: mlx-community/Qwen3.5-9B-4bit
+    drafter: mlx-community/Qwen3.5-9B-MTP-4bit
+decision:
+  - repo: mlx-community/Qwen3.5-9B-4bit
+    drafter: mlx-community/Qwen3.5-9B-MTP-4bit
 kvBits: 8
 # `requires` is the lowest FoundationModelsACPAgent version that can load
 # this profile (its models, drafter and kvBits). An agent with a lower
