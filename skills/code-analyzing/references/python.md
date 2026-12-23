@@ -2,7 +2,17 @@
 
 ## Environment
 
-Before you run a test, find the virtual environment of the project: `.venv/`, `venv/`, or `env/`. Use its interpreter, for example `.venv/bin/python -m pytest`. If the project uses a tool that manages the environment, run the tests through that tool:
+Before you run a test, find the virtual environment of the project: `.venv/`, `venv/`, or `env/`. Use its interpreter, for example `.venv/bin/python -m pytest`. If the shell runs in a Linux container, a `.venv` that was made on the Mac does not run there: `.venv/bin/python` gives `not found`. Keep it, and make an environment outside the project folder:
+
+```sh
+apt-get update && apt-get install -y git python3 python3-venv
+python3 -m venv /root/venv
+/root/venv/bin/pip install -e . -r <the requirements file of the tests>
+```
+
+Then use `/root/venv/bin/python` for each command.
+
+If the project uses a tool that manages the environment, run the tests through that tool:
 
 | File | Command |
 |---|---|

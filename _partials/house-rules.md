@@ -16,7 +16,18 @@ These rules are for every agent.
 ### Tests
 
 - If the tests of the changed module pass and a failure comes from the test setup (the runner, the environment, a missing package), do not debug the setup. Report it as a failure that was there before. It does not stop the task: the caller goes on with its next step.
+{% if tools.shell.enabled %}- In a Linux container, a program or a package that is not installed is not such a failure. Install it, then run the tests. "Where a command runs" tells how.
+{% endif %}
+{% if tools.shell.enabled %}
+### Where a command runs
 
+The description of the shell tool (`tools.shell.run`) tells where a command runs: on the Mac, or in a Linux container. When it tells of a Linux container:
+
+- It is a small Linux system. It can have no `git`, no `python3` and no compiler. You are `root` there, and what you install stays for this project.
+- When a command gives `not found`, install the program with the package manager, then run the command again. On Ubuntu: `apt-get update && apt-get install -y git python3 python3-venv`. Do not search the disk for the program, and do not go on without it.
+- The programs of the Mac are not there: no Homebrew, no `/Users/<name>/.local`, no Xcode. A program or an environment in the project folder that was built on the Mac (`.venv`, `node_modules` with native parts, `.build`, `target`) does not run there. Do not delete it or build it again in its place: the user needs it on the Mac. Make your own outside the project folder, for example in `/root`. That is also faster.
+- When the description shows `on`, use `on: "mac"` only for work that needs the Mac, for example `xcodebuild` or `swift` with the Apple SDKs. A program that is only not installed in Linux is no reason to use the Mac.
+{% endif %}
 ### Tools
 
 {% if tools.shell.enabled %}- Run a shell command with the `shell` tool: `op` is `run`, and `command` is the command. In a `runCode` snippet, the same call is `tools.shell.run({ command })`. A snippet gets every line of the output. Check `exitCode`.
