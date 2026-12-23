@@ -16,20 +16,20 @@ These rules are for every agent.
 ### Tests
 
 - If the tests of the changed module pass and a failure comes from the test setup (the runner, the environment, a missing package), do not debug the setup. Report it as a failure that was there before. It does not stop the task: the caller goes on with its next step.
-{% if tools.shell.enabled %}- In a Linux container, a program or a package that is not installed is not such a failure. Install it, then run the tests. "Where a command runs" tells how.
+{% if tools.shell.enabled %}- In a container, a program or a package that is not installed is not such a failure. Install it, then run the tests. "Where a command runs" tells how.
 {% endif %}
 {% if tools.shell.enabled %}
 ### Where a command runs
 
-The description of the shell tool (`tools.shell.run`) tells where a command runs: on the Mac, or in a Linux container. When it tells of a Linux container:
+The description of the shell tool (`tools.shell.run`) tells where a command runs: on the Mac, or in a container. When it tells of a container:
 
-- It is a small Linux system. It can have no `git`, no `python3` and no compiler. You are `root` there, and what you install stays there for the next commands and sessions of this project.
+- It is a small system (Linux, arm64). It can have no `git`, no `python3` and no compiler. You are `root` there, and what you install stays there for the next commands and sessions of this project.
 - When a command gives `not found`, install the program with the package manager, then run the command again. On Ubuntu: `apt-get update && apt-get install -y git python3 python3-venv`. Do not search the disk for the program, and do not go on without it.
-- A Dockerfile defines an other Linux environment. Give its path as `dockerfile`, for example `tools.shell.run({ command, dockerfile: "env/Dockerfile" })`. Each Dockerfile has its own disk: a program that you installed in one environment is not in an other one, so give the same `dockerfile` for each command of that work.
-- Use a Dockerfile only when the project has one for development or for tests, or when the user asks for one. A Dockerfile that only makes the release image often has no test tools: then use the default environment. For a program that is only missing, install it as above. Do not add a Dockerfile to the project for that: it is a file that the user did not ask for.
-- When you write or change a Dockerfile, put each program that must stay in it. A changed Dockerfile builds again at the next command, and starts with a fresh disk: what you installed by hand is gone. When the build fails, the answer names the line. Correct that line and run the command again. Only a change of the text of the Dockerfile builds it again, not a change of a file that it copies: change a comment in it to get a new build.
+- A Dockerfile defines an other environment. Give its path as `dockerfile`, for example `tools.shell.run({ command, dockerfile: "env/Dockerfile" })`. Each Dockerfile has its own disk: a program that you installed in one environment is not in an other one, so give the same `dockerfile` for each command of that work.
+- Use a Dockerfile only when the project has one for development or for tests, or when the user asks for one. A Dockerfile that only builds the release often has no test tools: then use the default environment. For a program that is only missing, install it as above. Do not add a Dockerfile to the project for that: it is a file that the user did not ask for.
+- When you write or change a Dockerfile, put each program that must stay in it. A changed Dockerfile builds again at the next command. When the build gives a new result, the environment starts with a fresh disk: what you installed by hand is gone. When the build fails, the answer tells why, and names the line when it is known. Correct the Dockerfile and run the command again. Only a change of the text of the Dockerfile builds it again, not a change of a file that it copies: change a comment in it to get a new build.
 - The programs of the Mac are not there: no Homebrew, no `/Users/<name>/.local`, no Xcode. A program or an environment in the project folder that was built on the Mac (`.venv`, `node_modules` with native parts, `.build`, `target`) does not run there. Do not delete it or build it again in its place: the user needs it on the Mac. Make your own outside the project folder, for example in `/root`. That is also faster.
-- When the description shows `on`, use `on: "mac"` only for work that needs the Mac, for example `xcodebuild` or `swift` with the Apple SDKs. A program that is only not installed in Linux is no reason to use the Mac.
+- When the description shows `on`, use `on: "mac"` only for work that needs the Mac, for example `xcodebuild` or `swift` with the Apple SDKs. A program that is only not installed in the container is no reason to use the Mac.
 {% endif %}
 ### Tools
 
