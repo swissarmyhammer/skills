@@ -1,6 +1,7 @@
 ---
 name: do-task
 description: Use this skill when presented with a task.
+user-invocable: false
 license: MIT OR Apache-2.0
 ---
 

@@ -1,6 +1,7 @@
 ---
 name: monitor
 description: Use to monitor, watch, poll, or check back on anything that changes over time, to wait until something happens, or to remind the user. Tells how to do it with a schedule.
+user-invocable: false
 license: MIT OR Apache-2.0
 compatibility: Requires the group `schedules` of FoundationModelsAgents in the GraphQL schema of the session. The model calls it with the `graphql` tool, or with `tools.graphql` in the `runCode` tool.
 ---

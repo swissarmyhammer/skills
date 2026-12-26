@@ -1,6 +1,7 @@
 ---
 name: ste
 description: Write all English prose 80% of the way to ASD-STE100 Simplified Technical English, with no AI writing tells. Use for every reply to the user and for all docs, plans, READMEs, code comments, tasks, issue and PR comments, and commit messages.
+user-invocable: false
 license: MIT OR Apache-2.0
 ---
 

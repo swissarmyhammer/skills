@@ -1,6 +1,7 @@
 ---
 name: code-debugging
 description: Use when a test fails, a build fails, or the code does not do what it must do. Find the root cause before you change code.
+user-invocable: false
 license: MIT OR Apache-2.0
 ---
 

@@ -1,6 +1,7 @@
 ---
 name: code-analyzing
 description: Use to find and search code symbols, definitions, references, usage, and impact. Also use early in a session to find the project types and how to build, test, or format them.
+user-invocable: false
 compatibility: Uses the `code` tool and the `graphql` tool, with the GraphQL group `code`, of a host such as FoundationModelsMultitool when the session has them, and the `files` tool when it does not.
 ---
 

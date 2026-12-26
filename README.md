@@ -7,6 +7,11 @@ swissarmyhammer agent skills, agents and default model profiles.
   [FoundationModelsSkills](https://github.com/swissarmyhammer/FoundationModelsSkills)
   reads. Each skill is a direct child of `skills/`, which is one layer root.
   The shared Stencil partials are in `_partials/` at the root.
+  A skill that only the model uses has the line `user-invocable: false` in its
+  front matter: it is not in the `/` menu of the host, and the model still finds
+  it and uses it. These are `code-analyzing`, `code-debugging`, `code-tdd`,
+  `do-task`, `monitor` and `ste`. A skill that a person starts has no such line:
+  `code-commit`, `code-map`, `code-test` and `kanban`.
 - `agents/` holds the agents.
 - `profiles/` holds the model profiles that FoundationModelsACPAgent reads,
   from the largest to the smallest: `large.yaml` (Qwen4 35B-A3B),

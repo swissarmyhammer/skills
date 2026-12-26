@@ -1,6 +1,7 @@
 ---
 name: code-tdd
 description: Use before you write code for a feature, a bug fix, a refactor, or a change of behavior. Write a test that fails, then write the code that makes it pass.
+user-invocable: false
 license: MIT OR Apache-2.0
 ---
 
