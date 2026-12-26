@@ -9,11 +9,11 @@ swissarmyhammer agent skills, agents and default model profiles.
   The shared Stencil partials are in `_partials/` at the root.
 - `agents/` holds the agents.
 - `profiles/` holds the model profiles that FoundationModelsACPAgent reads,
-  from the largest to the smallest: `xlarge.yaml` and `large.yaml` (Qwen4
-  35B-A3B at 4 and 3 bits), `medium.yaml` (Qwen3.8 27B) and
-  `small.yaml` (Qwen3.5 9B). Each profile has the key `requires:`, the
-  lowest FoundationModelsACPAgent version that can load it. The agent does
-  not list a profile that it cannot load. A profile's `description` says what
+  from the largest to the smallest: `large.yaml` (Qwen4 35B-A3B),
+  `medium.yaml` (Qwen3.8 27B) and `small.yaml` (Qwen3.5 9B), each at 4
+  bits. Each profile has the key `requires:`, the lowest
+  FoundationModelsACPAgent version that can load it. The agent does not list
+  a profile that it cannot load. A profile's `description` says what
   the profile is: the model, its precision and its draft head. It gives no
   memory figure: the agent computes what the profile needs and whether it
   fits this Mac.
@@ -33,7 +33,7 @@ folders to find them.
 
 The key `defaultProfiles:` in the front matter lists the ids of the
 marketplace's default profiles (each id is a file name in `profiles/` without
-`.yaml`), largest first: `[xlarge, large, medium, small]`. The agent
+`.yaml`), largest first: `[large, medium, small]`. The agent
 picks the first default profile that fits this Mac with a context window of
 64,000 tokens or more, and the last one is the smallest. When none fits, the
 agent has no default profile: it starts no local model, and it does not run
