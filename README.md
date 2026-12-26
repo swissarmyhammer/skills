@@ -11,7 +11,8 @@ swissarmyhammer agent skills, agents and default model profiles.
 - `profiles/` holds the model profiles that FoundationModelsACPAgent reads,
   from the largest to the smallest: `xlarge.yaml` and `large.yaml` (Qwen4
   35B-A3B at 4 and 3 bits), `medium.yaml` (Qwen3.8 27B) and
-  `small.yaml` (Qwen3.5 9B). Each profile has the key `requires:`, the lowest FoundationModelsACPAgent version that can load it. The agent does
+  `small.yaml` (Qwen3.5 9B). Each profile has the key `requires:`, the
+  lowest FoundationModelsACPAgent version that can load it. The agent does
   not list a profile that it cannot load. A profile's `description` says what
   the profile is: the model, its precision and its draft head. It gives no
   memory figure: the agent computes what the profile needs and whether it
