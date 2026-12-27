@@ -1,0 +1,17 @@
+# The profile `compact`: Neutrino-2 of Fermion Research, a model for Macs with
+# little memory. It is a choice of the person, never of the agent: it is not
+# in the `defaultProfiles` list of MARKETPLACE.md, because its licence is not
+# an open one and each person accepts it for their own use.
+# This file holds no weights. The agent downloads the original files from the
+# repository of Fermion Research, at the pinned revision.
+# Licence: https://huggingface.co/FermionResearch/Neutrino-2/blob/1c3d929300a9c4629a469b33ca6c247f81939990/LICENSE.md
+# The model decides for itself, as in `small`: the `decision` list names the
+# model of the `standard` list, so the agent loads one model for both slots.
+description: >-
+  Powered by Neutrino, Fermion Research. A model for Macs with little memory. It is free for personal,
+  non-commercial use; business use has its own terms. Read the licence before you choose it:
+  https://huggingface.co/FermionResearch/Neutrino-2/blob/1c3d929300a9c4629a469b33ca6c247f81939990/LICENSE.md
+standard:
+  - FermionResearch/Neutrino-2@1c3d929300a9c4629a469b33ca6c247f81939990
+decision:
+  - FermionResearch/Neutrino-2@1c3d929300a9c4629a469b33ca6c247f81939990

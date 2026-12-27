@@ -22,6 +22,8 @@ swissarmyhammer agent skills, agents and default model profiles.
   the profile is: the model, its precision and its draft head. It gives no
   memory figure: the agent computes what the profile needs and whether it
   fits this Mac.
+  `compact.yaml` (Neutrino-2) is a profile that a person chooses: it is not a
+  default profile, and its `description` names the licence of the model.
 
 The marketplace is only this folder. It has no catalog file: the host scans
 `skills/`, `agents/` and `profiles/` to find the skills, the agents and the
