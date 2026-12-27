@@ -1,6 +1,7 @@
 ---
 name: code-commit
 description: Use to "commit" or "check in".
+user-invocable: false
 license: MIT OR Apache-2.0
 ---
 

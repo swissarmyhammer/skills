@@ -1,6 +1,7 @@
 ---
 name: code-test
 description: Use when you need to run tests. Takes a scope (named tests, unit, integration, or project), or finds the scope from the change. Runs the tests and analyzes the results.
+user-invocable: false
 license: MIT OR Apache-2.0
 compatibility: Requires the `shell` tool of a host such as FoundationModelsMultitool. Uses the `code` tool and the `graphql` tool, with the GraphQL group `code`, when the session has them.
 ---
