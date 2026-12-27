@@ -1,13 +1,14 @@
 ---
 name: charting
-description: Use to show data as a chart in the answer. Use when the user asks for a chart, graph, plot, histogram or heatmap, or asks how numbers change over time, compare or spread.
+description: Use FIRST, before you look for or open the data file, when the user says "chart", "plot", "graph", "draw", "trend", "distribution", "ranking" or "share", or compares groups side by side. The app reads the file and does the sums, so you write no code.
 user-invocable: false
 license: MIT OR Apache-2.0
+compatibility: Requires a host that draws `vega-lite` blocks, such as Testudo. The read of a file uses the group `files` of the `graphql` tool.
 ---
 
 # Charting
 
-To show a chart, write a fenced block with the language `vega-lite` in your answer. The app draws it in place of the block. Do not run code to make a picture, and do not write a chart to a file.
+To show a chart, write a fenced block with the language `vega-lite` in your answer. The app draws it in place of the block. Write the block yourself: do not run code to make a picture, and do not write the chart to a file. A chart is one small step. It needs no plan, no task on a board and no agent.
 
 ```vega-lite
 {
@@ -31,14 +32,28 @@ To show a chart, write a fenced block with the language `vega-lite` in your answ
 - Make a chart when the user asks for one, or when the shape of the numbers is the answer.
 - If the user did not ask for a chart and there are three numbers or fewer, write a sentence. For exact values, write a table.
 - Make one chart for one question.
-- Tell the result in one sentence before the chart. Do not list the numbers of the chart again.
+- Write one sentence before the chart that tells what it shows: "This is the revenue of each month."
+- The chart is the answer, also to a question such as "Which day has the most?" or "Is there a relation?". Give a number or a winner in words only when you saw it in a result. Do not calculate it.
 
-## Data
+## Numbers from the user
 
-- **Few rows:** write them in `data.values`. Use only numbers that you got from the user, a file or a tool. Do not make up numbers.
-- **A file:** give its path, and do not copy its rows: `"data": {"url": "sales.csv"}`. The app reads CSV, TSV and JSON files. A JSON file is a list of objects.
-- Read the first lines of a file before you chart it. Use the exact names of its columns.
-- Write a date as `2026-01-31`, and a time as `2026-01-31T14:30`.
+Write the rows in `data.values`. Use only numbers that you got from the user or a tool. Do not make up numbers.
+
+## Numbers in a file
+
+The app reads the whole file, groups the rows and adds them up. You need only the names of the columns.
+
+1. Read the first lines with the `graphql` tool. The path is relative to the session folder:
+
+```graphql
+{ files { show(path: "sales.csv") { text(start: 1, end: 8) } } }
+```
+
+2. Write the chart with the path of the file, `"data": {"url": "sales.csv"}`, and the exact names of the columns.
+
+Do not read the rest of the file. Do not group or add up its rows with code. Do not copy its rows into the chart, and do not write a new file. The app does this work faster, and with no wrong sums.
+
+The app reads CSV, TSV and JSON files. A JSON file is a list of objects.
 
 ## Choose the chart
 
@@ -46,21 +61,22 @@ To show a chart, write a fenced block with the language `vega-lite` in your answ
 | --- | --- | --- |
 | A change over time | `line` | x: the date, y: the number |
 | Parts of a total over time | `area` | x: the date, y: the number, color: the part |
+| Shares of a total over time | `area` | the same, and `"stack": "normalize"` in y |
 | A comparison | `bar` | x: the category, y: the number |
-| Long names, or a ranking | `bar` | y: the category with `"sort": "-x"`, x: the number |
+| A ranking, a top 5, or long names | `bar` | y: the category with `"sort": "-x"`, x: the number |
 | Groups side by side | `bar` | x: the category, y: the number, xOffset and color: the group |
 | How values spread | `bar` | x: the number with `"bin": true`, y: `{"aggregate": "count"}` |
 | Two numbers together | `point` | x and y: the numbers |
 | Two categories and a number | `rect` | x and y: the categories, color: the number |
 | Parts of one total, five or fewer | `arc` | theta: the number, color: the part |
+| Two columns of numbers as two lines | `layer` | one `line` for each column |
 | A limit or a target | `rule` in a `layer` | y: `{"datum": 200}` |
 
-## The app does the arithmetic
-
-Do not add up or group rows yourself.
+## Sums and dates
 
 - **Total or average of each group:** `"aggregate"` with `sum`, `mean`, `median`, `min`, `max` or `count`.
 - **Group dates:** `"timeUnit"` with `year`, `yearquarter`, `yearmonth`, `yearweek` or `yearmonthdate`. For a part that comes again, use `month`, `day` (the day of the week) or `hours`.
+- Write a date as `2026-01-31`, and a time as `2026-01-31T14:30`.
 
 Minutes for each month and package, from a file:
 
@@ -91,6 +107,7 @@ A line with a limit:
 ## Limits
 
 - Leave out colors, fonts, `width`, `height` and `config`. The app decides them.
-- `transform`, `facet`, `row`, `column`, `repeat`, `concat`, `params`, maps and box plots are not drawn. To filter or join rows, write a small CSV file first, then chart that file.
+- `transform`, `facet`, `row`, `column`, `repeat`, `concat`, `params`, maps and box plots are not drawn.
+- If some rows must go away, get the rows that stay with one `runCode`, and write them in `data.values`. A top 5 does not need this: show all categories with `"sort": "-x"`, and the first five bars are the top 5.
 - Write valid JSON with no comments. Put one chart in one block.
 - Do not use Mermaid for a chart of numbers.
