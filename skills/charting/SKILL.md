@@ -13,28 +13,34 @@ To show a chart, write a fenced block with the language `vega-lite` in your answ
 ```vega-lite
 {
   "title": "Sales by month",
-  "data": {"values": [
-    {"month": "Jan", "sales": 28},
-    {"month": "Feb", "sales": 55},
-    {"month": "Mar", "sales": 43},
-    {"month": "Apr", "sales": 91}
-  ]},
+  "data": {"url": "sales.csv"},
   "mark": "bar",
   "encoding": {
-    "x": {"field": "month"},
-    "y": {"field": "sales", "type": "quantitative"}
+    "x": {"field": "date", "timeUnit": "yearmonth"},
+    "y": {"field": "amount", "aggregate": "sum"}
   }
 }
 ```
 
-{% if tools.chart.enabled %}
-## The `chart` tool or a block
+If a chart has a problem, the app tells you what to write. Then write only the corrected block.
 
-- **The rows are in a file, or in the result of a tool:** call the `chart` tool with the same spec. For a file, write `"data": {"url": "sales.csv"}`. For the last tool result, write `"data": {"name": "result"}`. The tool shows the chart. If the chart has a problem, the answer tells what to write.
-- **The user gave you a few numbers:** write a block.
+## The rows
 
-Show each chart one time. Do not write a block for a chart that the tool shows.
-{% endif %}
+The block names its rows. The app reads them, groups them and adds them up.
+
+- **A file:** `"data": {"url": "sales.csv"}`. The app reads CSV, TSV and JSON files (a list of objects).
+- **The last tool result:** `"data": {"name": "result"}`. For a filter, a join or a calculation, return the rows from `runCode` as a list of objects, then name them.
+- **A few numbers that the user wrote:** `"data": {"values": [{"month": "Jan", "sales": 28}, {"month": "Feb", "sales": 55}]}`.
+
+Never type a number that you read in a file or calculated: the app refuses such a chart.
+
+For a file you need only the names of the columns. Read its first lines with the `graphql` tool. The path is relative to the session folder:
+
+```graphql
+{ files { show(path: "sales.csv") { text(start: 1, end: 8) } } }
+```
+
+Do not read the rest of the file, do not add up its rows with code, and do not write a new file.
 
 ## When to make a chart
 
@@ -43,26 +49,6 @@ Show each chart one time. Do not write a block for a chart that the tool shows.
 - Make one chart for one question.
 - Write one sentence before the chart that tells what it shows: "This is the revenue of each month."
 - The chart is the answer, also to a question such as "Which day has the most?" or "Is there a relation?". Give a number or a winner in words only when you saw it in a result. Do not calculate it.
-
-## Numbers from the user
-
-Write the rows in `data.values`. Use only numbers that you got from the user or a tool. Do not make up numbers.
-
-## Numbers in a file
-
-The app reads the whole file, groups the rows and adds them up. You need only the names of the columns.
-
-1. Read the first lines with the `graphql` tool. The path is relative to the session folder:
-
-```graphql
-{ files { show(path: "sales.csv") { text(start: 1, end: 8) } } }
-```
-
-2. Write the chart with the path of the file, `"data": {"url": "sales.csv"}`, and the exact names of the columns.
-
-Do not read the rest of the file. Do not group or add up its rows with code. Do not copy its rows into the chart, and do not write a new file. The app does this work faster, and with no wrong sums.
-
-The app reads CSV, TSV and JSON files. A JSON file is a list of objects.
 
 ## Choose the chart
 
@@ -87,20 +73,6 @@ The app reads CSV, TSV and JSON files. A JSON file is a list of objects.
 - **Group dates:** `"timeUnit"` with `year`, `yearquarter`, `yearmonth`, `yearweek` or `yearmonthdate`. For a part that comes again, use `month`, `day` (the day of the week) or `hours`.
 - Write a date as `2026-01-31`, and a time as `2026-01-31T14:30`.
 
-Minutes for each month and package, from a file:
-
-```vega-lite
-{
-  "data": {"url": "builds.csv"},
-  "mark": "area",
-  "encoding": {
-    "x": {"field": "date", "timeUnit": "yearmonth"},
-    "y": {"field": "minutes", "aggregate": "sum"},
-    "color": {"field": "package"}
-  }
-}
-```
-
 A line with a limit:
 
 ```vega-lite
@@ -117,6 +89,6 @@ A line with a limit:
 
 - Leave out colors, fonts, `width`, `height` and `config`. The app decides them.
 - `transform`, `facet`, `row`, `column`, `repeat`, `concat`, `params`, maps and box plots are not drawn.
-- If some rows must go away, get the rows that stay with one `runCode`, and write them in `data.values`. A top 5 does not need this: show all categories with `"sort": "-x"`, and the first five bars are the top 5.
+- A top 5 needs no filter: show all categories with `"sort": "-x"`, and the first five bars are the top 5.
 - Write valid JSON with no comments. Put one chart in one block.
 - Do not use Mermaid for a chart of numbers.
