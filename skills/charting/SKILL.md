@@ -27,6 +27,15 @@ To show a chart, write a fenced block with the language `vega-lite` in your answ
 }
 ```
 
+{% if tools.chart.enabled %}
+## The `chart` tool or a block
+
+- **The rows are in a file, or in the result of a tool:** call the `chart` tool with the same spec. For a file, write `"data": {"url": "sales.csv"}`. For the last tool result, write `"data": {"name": "result"}`. The tool shows the chart. If the chart has a problem, the answer tells what to write.
+- **The user gave you a few numbers:** write a block.
+
+Show each chart one time. Do not write a block for a chart that the tool shows.
+{% endif %}
+
 ## When to make a chart
 
 - Make a chart when the user asks for one, or when the shape of the numbers is the answer.
