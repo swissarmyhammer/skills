@@ -49,5 +49,5 @@ id that names no file is an error for that marketplace.
 
 ## Requirements
 
-- A Mac with 16 GB of memory or more. `small` is the default profile of a
-  16 GB Mac.
+- A Mac with 24 GB of memory or more. `small` is the default profile of a
+  24 GB Mac. No default profile fits a Mac with 16 GB today.
