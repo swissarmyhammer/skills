@@ -14,9 +14,10 @@
 # `standard` list, so the agent loads one model for both slots, and loads no
 # separate decision model. The other default profiles name no `decision` and
 # take the decision model of Router.
-# With no drafter key it runs without speculative decoding. Each key that this
-# file leaves out takes the default of Router's `ProfileDefinition`: `flash` is
-# the `standard` list, the KV cache is fp16, and `embedding` and
+# With no drafter key it runs without speculative decoding. The part of the KV
+# cache that grows with the chat has 8 bits, so a long chat takes less memory.
+# Each key that this file leaves out takes the default of Router's
+# `ProfileDefinition`: `flash` is the `standard` list, and `embedding` and
 # `decisionContext` are the defaults of Router.
 description: "Powered by Neutrino, Fermion Research. A small reasoning model for Macs with little memory. Choosing this profile downloads it from Fermion Research, and with the download you accept its licence: https://huggingface.co/FermionResearch/Neutrino-2/blob/main/LICENSE.md. Personal, non-commercial use is free. Business use has its own terms."
 # `licence` is the address of the licence at the tested revision. The agent
@@ -27,6 +28,7 @@ standard:
   - FermionResearch/Neutrino-2@1c3d929300a9c4629a469b33ca6c247f81939990
 decision:
   - FermionResearch/Neutrino-2@1c3d929300a9c4629a469b33ca6c247f81939990
+kvBits: 8
 # `requires` is the lowest FoundationModelsACPAgent version that can load
 # this profile: the first version that knows `licence`, and so asks a person
 # before the download. An agent with a lower version does not load the profile.
