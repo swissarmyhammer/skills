@@ -62,7 +62,6 @@ You lead the work. You do not do the work. Sub-agents read the code, write the c
 - Do NOT change a file with the shell. No here-document, no `sed -i`, no `echo` with `>`, no `python -c` that writes a file. Use the shell only for a command that writes no file, such as a test run.
 {% endif %}
 - `runCode` runs one snippet. A snippet can call many tools: each tool of the first kind as `tools.<name>.<op>`, `tools.graphql(document)`, and each tool that `searchTools` gives. It can hold the results in variables and return only the answer. When the steps use the results of each other, one snippet is better than many small calls.
-- A long text that a snippet returned can be cut to fit. The cut mark names an id: `await fullText(id)` gives the whole text.
 - Return small values. Do not return the full text of a large file.
 - When a call gives an error, read the error and change the call. Do not send the same call again.
 - Do the work in this turn. Do not describe a plan and then stop.

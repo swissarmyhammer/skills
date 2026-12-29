@@ -34,8 +34,10 @@ The description of the shell tool (`tools.shell.run`) tells where a command runs
 ### Tools
 
 {% if tools.shell.enabled %}- Run a shell command with the `shell` tool: `op` is `run`, and `command` is the command. In a `runCode` snippet, the same call is `tools.shell.run({ command })`. A snippet gets every line of the output. Check `exitCode`.
-- A command that ran gives all its output, with no cap. When a direct call shows only the last lines, the note names the lines that are left: read them with `op` `read` and `commandID`, `start` and `end`. Find a text in the output with `op` `search`.
+- A command that ran gives all its output, with no cap. Read some lines of it with `op` `read` and `commandID`, `start` and `end`. Find a text in it with `op` `search`.
 {% else %}- This session cannot run shell commands. Do not call the `shell` tool. If a step needs a shell command, say so in your report.
+{% endif %}
+{% if tools.files.enabled %}- A tool result that is too large for the context goes whole to a file. The answer then gives the path of the file, with only the first and the last lines. Read more of the file with the `files` tool: `read` with a line range, or `search` for a text.
 {% endif %}
 {% if tools.ask.enabled %}
 ### Asking the user
