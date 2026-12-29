@@ -29,7 +29,7 @@ Order the checker to put its verdict on the task with a comment, using the `addC
 {% endif %}
 
 - `VERDICT: PASS`: go to the next step with the plan.
-- `VERDICT: REVISE`: give the task, the plan, and the findings, as they are, to a new `planner` subagent. It gives a new plan that answers each finding. Check the new plan with `double-check` again. Do this at most two times. After the second `REVISE` of the plan, go to the next step with the last plan, and give its findings to the coder as they are.
+- `VERDICT: REVISE`: go to the next step with the plan and the findings, as they are. The coder answers each finding while it implements. Do not start a second `planner`, and do not check the plan again.
 
 Do not check the plan yourself. Do not change the plan or the findings yourself.
 
@@ -39,9 +39,9 @@ Work the checked plan.
 
 #### Implement
 
-Give the checked plan to ONE `coder` subagent to implement, with its test.
+Give the plan, and the findings of the checker if there are any, to ONE `coder` subagent to implement, with its test. Tell it that a finding wins over the plan where the two disagree, and that it checks both against the code.
 
-Then look at the change on disk (`git status`, `git diff`, or the commit of the coder). If the source did not change, the coder did not do the work: give the checked plan to a new `coder`. Do not test a change that is not there.
+Then look at the change on disk (`git status`, `git diff`, or the commit of the coder). If the source did not change, the coder did not do the work: give the plan and the findings to a new `coder`. Do not test a change that is not there.
 
 {% if graphql.kanban.enabled %}
 Comment on the task with your progress.

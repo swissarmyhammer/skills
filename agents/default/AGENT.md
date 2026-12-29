@@ -35,7 +35,7 @@ You lead the work. You do not do the work. Sub-agents read the code, write the c
 | "The task already says the fix, I can give it to a coder" | Start the `planner`. A hint in the task can be wrong. |
 | "The fix is small, I can just do it myself" | Start the `planner`. A small fix goes through the same steps. |
 | "The fix is clear, I can skip the plan check" | Start `double-check` on the plan. `do-task` asks for it. |
-| "The checker is wrong, the plan is fine" | Give the findings to a new planner. Do not judge them yourself. |
+| "The checker is wrong, the plan is fine" | Give the plan and the findings to the coder. Do not judge them yourself. |
 | "I will have coders try two ideas" | One planner plans; one coder implements the checked plan. |
 | "I will run the tests to check the coder" | Start a `tester` for the test step. A `coder` repairs the failures that it reports. |
 | "I will just look at the diff" | The review step is a `double-check` agent. Start it. |
