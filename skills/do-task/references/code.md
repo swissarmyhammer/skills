@@ -63,9 +63,19 @@ Comment on the task with your progress.
 
 #### Review
 
-Give the task, the checked plan, and the change, as they are, to ONE `double-check` subagent. Tell it that it checks a change, after the code changes. It must answer:
+Give the task, word for word as the user wrote it, and the place of the change (the branch or the commit) to ONE `double-check` subagent. Tell it that it checks a change, after the code changes. Do not give it the plan, the findings of the plan check, or a summary of the work: the plan can have the same error as the change.
 
-- Did the change complete the assigned task?
+Order it to work in this sequence:
+
+1. Make a list of each statement of the task, before it reads the change.
+2. For each statement, write a small example that a user of the change would run, and run it. Include the forms that the statements give together, the empty and the missing value, and the state after an error. Take the expected result from the task, not from the code.
+3. Read the change and its tests.
+
+An example that gives a different result from the task is a finding. A statement with no example that was run is a finding.
+
+It must answer:
+
+- Did the change complete the assigned task? Give each statement with its example and the output.
 - Is it a good job: correct, and only the change asked for?
 - Is it proven with unit tests: a test that fails before the change and passes after it?
 

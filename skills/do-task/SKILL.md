@@ -17,8 +17,8 @@ $ARGUMENTS
 
 Decide this first. Look at the result that the task asks for, not at the tools that the work needs.
 
-- **Coding task**: the result is a change to the source code of a project, for example a feature, a bug fix, or a refactor. Use the steps in "Coding".
-- **Operations task**: the result is a state of a machine, a file, or an answer. Examples: run shell commands, install or configure a program, start a server, repair a git repository, convert or analyze data. A script or a config file that you write to get there does not make it a coding task. Use the steps in "Operations".
+- **Coding task**: the result is a change to the source code of a project that exists, for example a feature, a bug fix, or a refactor. Use the steps in "Coding".
+- **Operations task**: the result is a state of a machine, a file, or an answer. Examples: run shell commands, install or configure a program, start a server, repair a git repository, convert or analyze data. A file that the task asks you to make is an operations task too, also when the file is a script, a data file, or a program that stands alone. A script or a config file that you write to get there does not make it a coding task. Use the steps in "Operations".
 
 ## Operations
 
