@@ -1,13 +1,15 @@
-# The default profile `medium`: Qwen3.8 27B in the mxfp4 4-bit checkpoint
-# with its MTP drafter and an 8-bit KV cache. The agent computes the memory
-# that the profile needs and whether it fits this Mac; this file states no
-# figure. Each key that this file leaves out takes the default of Router's
-# `ProfileDefinition`: `flash` is the `standard` list, and `embedding`,
-# `decision` and `decisionContext` are the defaults of Router.
-description: Qwen3.8 27B at 4 bits (mxfp4) with its MTP drafter.
+# The default profile `medium`: Qwen4 35B-A3B, the model of `large`, in the
+# oQ3e 3-bit checkpoint, for a Mac whose memory is too small for `large`. The
+# agent computes the memory that the profile needs and whether it fits this
+# Mac; this file states no figure.
+# Its MTP head is in the same checkpoint, so the drafter names the target's
+# own repo, as in `large`. Each key that this file leaves out takes the default
+# of Router's `ProfileDefinition`: `flash` is the `standard` list, and
+# `embedding`, `decision` and `decisionContext` are the defaults of Router.
+description: Qwen4 35B-A3B at 3 bits (oQ3e) with its built-in MTP head. The model of large, for a Mac with less memory.
 standard:
-  - repo: mlx-community/Qwen3.8-27B-mxfp4
-    drafter: mlx-community/Qwen3.8-27B-MTP-mxfp4
+  - repo: mlx-community/Qwen4-35B-A3B-oQ3e-mtp
+    drafter: mlx-community/Qwen4-35B-A3B-oQ3e-mtp
 kvBits: 8
 # `requires` is the lowest FoundationModelsACPAgent version that can load
 # this profile (its models, drafter and kvBits). An agent with a lower

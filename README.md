@@ -13,8 +13,8 @@ swissarmyhammer agent skills, agents and default model profiles.
   and `ste`. A skill that a person starts has no such line: `kanban`.
 - `agents/` holds the agents.
 - `profiles/` holds the model profiles that FoundationModelsACPAgent reads,
-  from the largest to the smallest: `large.yaml` (Qwen4 35B-A3B),
-  `medium.yaml` (Qwen3.8 27B), each at 4 bits, and `small.yaml` (Neutrino-2).
+  from the largest to the smallest: `large.yaml` (Qwen4 35B-A3B at 4 bits),
+  `medium.yaml` (the same model at 3 bits), and `small.yaml` (Neutrino-2).
   Each profile has the key `requires:`, the lowest FoundationModelsACPAgent
   version that can load it. The agent does not list a profile that it cannot
   load. A profile's `description` says what the profile is: the model, its

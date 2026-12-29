@@ -6,16 +6,20 @@
 # own use. The description says so, and names the licence.
 # This file holds no weights, and we host and hand out none: the agent
 # downloads the original files from the repository of Fermion Research.
-# Both slots name the revision that we tested with this agent. A later change
-# in that repository thus does not reach a person before we tested it.
+# Both slots name the revisions that we tested with this agent. A later change
+# in a repository thus does not reach a person before we tested it.
 # The words "Powered by Neutrino, Fermion Research" are the label that the
 # licence asks for. Do not change them.
 # The model decides for itself: the `decision` list names the model of the
 # `standard` list, so the agent loads one model for both slots, and loads no
 # separate decision model. The other default profiles name no `decision` and
 # take the decision model of Router.
-# With no drafter key it runs without speculative decoding. The part of the KV
-# cache that grows with the chat has 8 bits, so a long chat takes less memory.
+# The drafter is the MTP head of Inkling 2 Mini, the model that Neutrino-2 is
+# made from (Apache 2.0, a 0.6 GB download): on a coding task Neutrino-2
+# accepted 59% of its tokens and wrote 85 tokens a second in place of 69. The
+# drafter of Fermion Research has a format that our MLX packages do not load.
+# The part of the KV cache that grows with the chat has 8 bits, so a long chat
+# takes less memory.
 # Each key that this file leaves out takes the default of Router's
 # `ProfileDefinition`: `flash` is the `standard` list, and `embedding` and
 # `decisionContext` are the defaults of Router.
@@ -25,9 +29,11 @@ description: "Powered by Neutrino, Fermion Research. A small reasoning model for
 # new licence, and each person is asked again.
 licence: https://huggingface.co/FermionResearch/Neutrino-2/blob/1c3d929300a9c4629a469b33ca6c247f81939990/LICENSE.md
 standard:
-  - FermionResearch/Neutrino-2@1c3d929300a9c4629a469b33ca6c247f81939990
+  - repo: FermionResearch/Neutrino-2@1c3d929300a9c4629a469b33ca6c247f81939990
+    drafter: mlx-community/Inkling-2-Mini-oQ4e-mtp@3eea042751cd296b7266628a8342c1749242e1fe
 decision:
-  - FermionResearch/Neutrino-2@1c3d929300a9c4629a469b33ca6c247f81939990
+  - repo: FermionResearch/Neutrino-2@1c3d929300a9c4629a469b33ca6c247f81939990
+    drafter: mlx-community/Inkling-2-Mini-oQ4e-mtp@3eea042751cd296b7266628a8342c1749242e1fe
 kvBits: 8
 # `requires` is the lowest FoundationModelsACPAgent version that can load
 # this profile: the first version that knows `licence`, and so asks a person
