@@ -30,9 +30,17 @@ Decide this first. Look at the result that the task asks for, not at the tools t
 
 ## Operations
 
-Give the task, as it is, to ONE `general-purpose` subagent. Order it to do the full task, and then to check the result on the machine against each requirement of the task. Do not start a `planner`, a `double-check`, a `coder`, or a `tester`.
+Give the task, as it is, to ONE `general-purpose` subagent. Order it to do the full task, and then to test its work. Do not start a `planner`, a `double-check`, a `coder`, or a `tester`.
 
-If its report shows a requirement that is not met, give that requirement to a new `general-purpose` subagent. Else report the result.
+Give it these rules for the test:
+
+- Test each requirement of the task by its result: run it, open it, or request it. A command that ended with no error is not a test.
+- Test it the way that the user will use it: the same command, address, account, and file path. If a part of that way is not possible here, test the nearest one, and say in the report what is not tested.
+- When a test fails, repair the cause, then do all the tests again.
+- Remove what the tests made, then check that the result still works.
+- Report each requirement with the command that tested it and its output.
+
+If the report shows a requirement that is not met, or one with no test that was possible to do, give that requirement to a new `general-purpose` subagent. Else report the result.
 
 ## Coding
 
