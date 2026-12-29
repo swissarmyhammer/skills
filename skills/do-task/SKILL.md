@@ -13,14 +13,6 @@ The task is the user's prompt. When the caller gives a scope, it is in this bloc
 $ARGUMENTS
 ```
 
-{% if graphql.kanban.enabled %}
-## Kanban
-
-Load the `kanban` skill now, before you do other work. It tells you how to work with the kanban board.
-
-Use the kanban board in each step of this skill.
-
-{% endif %}
 ## Which kind of task
 
 Decide this first. Look at the result that the task asks for, not at the tools that the work needs.
@@ -30,7 +22,7 @@ Decide this first. Look at the result that the task asks for, not at the tools t
 
 ## Operations
 
-Give the task, as it is, to ONE `general-purpose` subagent. Order it to do the full task, and then to test its work. Do not start a `planner`, a `double-check`, a `coder`, or a `tester`.
+Give the task, as it is, to ONE `general-purpose` subagent. Order it to do the full task, and then to test its work. Do not start a `planner`, a `double-check`, a `coder`, or a `tester`. Do not make a plan, a review, or a kanban task.
 
 Give it these rules for the test:
 
@@ -40,10 +32,14 @@ Give it these rules for the test:
 - Remove what the tests made, then check that the result still works.
 - Report each requirement with the command that tested it and its output.
 
-If the report shows a requirement that is not met, or one with no test that was possible to do, give that requirement to a new `general-purpose` subagent. Else report the result.
+If the report shows a requirement that is not met, give that requirement to a new `general-purpose` subagent. Else report the result.
 
 ## Coding
 
 For a coding task, follow these steps.
+
+{% if graphql.kanban.enabled %}
+Load the `kanban` skill now, before you do other work. It tells you how to work with the kanban board. Use the kanban board in each step.
+{% endif %}
 
 {% include "references/code.md" %}
