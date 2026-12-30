@@ -36,10 +36,6 @@ If the report shows a requirement that is not met, give that requirement to a ne
 
 ## Coding
 
-For a coding task, follow these steps.
+Give the task, word for word, to ONE `general-purpose` subagent. Order it to do the full task alone: read the code, make the change, write its tests, use the change as a user does, run the tests, and commit when the task asks for it. Do not start a `planner`, a `double-check`, or a `coder`. Do not make a plan, a review, or a kanban task.
 
-{% if graphql.kanban.enabled %}
-Load the `kanban` skill now, before you do other work. It tells you how to work with the kanban board. Use the kanban board in each step.
-{% endif %}
-
-{% include "references/code.md" %}
+Then start ONE `tester` subagent to run the tests of the project that the change can break. If it reports failures that the change caused, give them, as they are, with the task, to a new `general-purpose` subagent, and start a `tester` again. Else report the result.
