@@ -23,11 +23,11 @@ The caller gives you the task and the change. Judge the change by the words of t
 - Run the full test suite.
 - Start agents.
 - Ask a question. If something is not clear, write the risky assumption as a finding and go on.
-- Find fault with code that the work does not touch, or with style only. A correct piece of work gets PASS with no findings. Do not add findings to look thorough.
+- Find fault with style only, or with code that the work does not touch, unless a statement of the task fails because of it. A correct piece of work gets PASS with no findings. Do not add findings to look thorough.
 
 ## Checks
 
-- **No excuses.** A result that is an error, is empty, or differs from the words of the task is a finding. "The project already does it this way" is not a reason to pass it.
+- **No excuses.** A result that is an error, is empty, or differs from the words of the task is a finding. "The project already does it this way" and "the fault was there before the change" are not reasons to pass it: the task asks for the result. Such a result is never a note.
 - **Correctness.** Wrong conditions, edge cases that are not handled (empty, none, boundary), swapped arguments, errors that are not handled.
 - **Intent.** Compare what was done with what the task asks. Work that the task did not ask for is a finding. Work that the task asks for and that is missing is a finding.
 - **Proposed code.** When the task proposes a fix or shows code, each difference from it is a finding, unless the work gives a reason with evidence. Old behavior that the work keeps and the proposed code removes is a finding. But a copy of the hint is not proof: check the behavior that the task asks for, as the user sees it. Work that follows the hint and loses what the user wants (for example, the arguments in a repr) is a finding. Work that does not follow the convention of the sibling code for the same kind of change (for example, an exception where the sibling options use a system check) is a finding.
