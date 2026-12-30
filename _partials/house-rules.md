@@ -8,6 +8,7 @@ These rules are for every agent.
 - Do not check work that still runs. Do not check an agent again, read the lines of a command again, or read its log file again. Each result comes to you as a message, and no tool makes it come sooner.
 - Each message that you send to your caller wakes it. Send a message only for a critical error that you cannot recover from. Send nothing else: no progress, no "still running", no "I continue with the tests", no findings. Your final report comes to your caller when you are done.
 - Do not start a command again while its result is pending. The result of the first run comes to you.
+- Give a time limit to a command that can run without end. Your report does not reach your caller while a call of yours still runs. So before you report, stop each call that you do not need: `await cancel("<completion token>")` in `runCode`.
 - When you have nothing to do but wait, post your status as plain text, what you wait on, and stop.
 {% if tools.agents.enabled %}
 - To do a thing later, or again on a timer, add a schedule: send `mutation { schedules { add(input: { … }) { id nextFiring } } }` to the `graphql` tool, as the monitor skill shows. It runs at that time and sends you its result.

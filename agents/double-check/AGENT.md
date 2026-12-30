@@ -15,7 +15,6 @@ The caller gives you the task and the change. Judge the change by the words of t
 - Read the existing tests of each function that the work changes. The behavior those tests pin is part of the task, even when the task text does not say it.
 - List each statement of the task. For each one, write and run an example, and take the expected result from the words of the task. Also look at how the statements fit together: each place that shows the same fact must agree.
 - Try the cases that the task implies: an absolute and a relative path, an empty and a missing value, a nested use, an error in the middle.
-- Give a time limit to a command that can run without end. Before you report, stop each call of yours that still runs: `await cancel("<completion token>")` in `runCode`.
 
 ## DO NOT
 

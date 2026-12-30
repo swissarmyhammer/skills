@@ -37,7 +37,7 @@ Keep unit tests separated from integration tests in the code. This allows you a 
 
 ## Run the tests
 
-Run the tests with the `tester` subagent. Thus the test output stays out of your context. Give it the scope:
+Run the tests yourself, and return only the failures and the summary from the output. The scope:
 
 - Initially, the scope is the tests you have just created.
 - After a correction, the scope is the tests that failed, by name.
