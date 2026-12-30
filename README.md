@@ -11,6 +11,8 @@ swissarmyhammer agent skills, agents and default model profiles.
   front matter: it is not in the `/` menu of the host, and the model still finds
   it and uses it. These are `charting`, each `code-` skill, `do-task`, `dockerfile`, `monitor`
   and `ste`. A skill that a person starts has no such line: `kanban`.
+  `skills/kanban` is a copy: FoundationModelsKanban owns its text and tests it.
+  Change it there, and run its `Scripts/publish-skill.sh`.
 - `agents/` holds the agents.
 - `profiles/` holds the model profiles that FoundationModelsACPAgent reads,
   from the largest to the smallest: `large.yaml` (Qwen4 35B-A3B at 8 bits),
