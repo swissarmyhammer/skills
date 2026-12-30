@@ -1,0 +1,1 @@
+{"id":"01MB3C04M0QBSX6XM2HAZWWX6H","timestamp":"2026-12-30T11:40:06.144517Z","op":"create","item_id":"cli","forward_patch":"--- original\n+++ modified\n@@ -0,0 +1,2 @@\n+color: 2c7a7b\n+name: cli\n","reverse_patch":"--- original\n+++ modified\n@@ -1,2 +0,0 @@\n-color: 2c7a7b\n-name: cli\n","transaction_id":null}
