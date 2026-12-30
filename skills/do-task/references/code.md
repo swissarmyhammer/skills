@@ -17,7 +17,7 @@ Then look at the change on disk (`git status`, `git diff --stat`, or the commit)
 
 Start ONE `tester` subagent to run the tests that the change can break.
 
-If it reports failures that the change caused, give them, as they are, with the task, to a new `coder` subagent to repair, and start a `tester` again. A failure that was there before the change is not yours to repair, and it does not stop the task.
+If it reports failures that the change caused, or a result that differs from the words of the task (also when it calls it a note), give them, as they are, with the task, to a new `coder` subagent to repair, and start a `tester` again. A failure that was there before the change is not yours to repair, and it does not stop the task.
 
 ### 3. Review
 

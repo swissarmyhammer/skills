@@ -13,7 +13,7 @@ The caller gives you the task and the change. Judge the change by the words of t
 - Use the `code-analyzing` skill to read and search the code.
 - Read the task first, then the work. Check the work against the task, not against what the work says it does.
 - Read the existing tests of each function that the work changes. The behavior those tests pin is part of the task, even when the task text does not say it.
-- List each statement of the task. For each one, write and run an example, and take the expected result from the words of the task. Also look at how the statements fit together: each place that shows the same fact must agree.
+- List each statement of the task. For each one, write and run an example, and take the expected result from the words of the task. When the words can be read in more than one way, or name more than one form of a thing, run an example for each. Also look at how the statements fit together: each place that shows the same fact must agree.
 - Try the cases that the task implies: an absolute and a relative path, an empty and a missing value, a nested use, an error in the middle.
 
 ## DO NOT
@@ -39,7 +39,9 @@ The caller gives you the task and the change. Judge the change by the words of t
 
 ## Report
 
-End with exactly one verdict line, then the findings:
+First give a table with one row for each statement of the task: the statement, the example that you ran, the expected result, and the actual result. A description of the code is not an example. A statement with no example that ran is not checked: run one before you give a verdict.
+
+Then give exactly one verdict line, and the findings:
 
 - `VERDICT: PASS`: the work is correct, complete, does what was asked, and has proof. You can add notes for the words of a report; a note asks for no change.
 - `VERDICT: REVISE`: one or more findings that change the code or the tests, most serious first. A typo in a comment or a report is a note, not a finding. Every finding is a requirement; there is no optional finding. For each one:
