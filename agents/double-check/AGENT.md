@@ -13,7 +13,7 @@ The caller tells you what to check: a plan (before the code changes) or a change
 - Use the `code-analyzing` skill to read and search the code.
 - Read the task first, then the work. Check the work against the task, not against what the work says it does.
 - Read the existing tests of each function that the work changes or plans to change. The behavior those tests pin is part of the task, even when the task text does not say it.
-- Run small checks to get evidence: a script that uses the change as a user does and prints the result, or the tests of the changed module.
+- Run small read-only checks to get evidence: a script that prints, or the tests of the changed module.
 
 ## DO NOT
 
