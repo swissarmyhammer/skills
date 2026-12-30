@@ -48,3 +48,20 @@ Do the four phases in sequence. Complete each phase before you start the next ph
 
 1. Write a test that fails because of the root cause. Follow the `code-tdd` skill.{% if not tools.shell.enabled %} This session has no shell, so you cannot run the test. Say in your report that you did not run it.{% endif %}
 2. Make one change at the root cause. Do not make more than one change at a time.
+
+## Tests that fail only sometimes
+
+### Tests pass one at a time but fail in parallel ("address in use", missing files)
+
+The tests share a state that changes, for example the current directory, an environment variable, a fixed port, or a shared temporary file. Give each test its own temporary directory, and bind port `0`. If tests must not run at the same time, use the isolation method of the language on only those tests. The reference file of the language in the `code-analyzing` skill tells how. Do not stop parallel runs for all of the tests, for example with `--test-threads=1`. It hides the bug.
+
+### A test is flaky (it fails one time and passes a different time)
+
+The cause is something that is not deterministic, for example timing, an iteration with no order, the clock, or an external state. Do not run the test in a loop to find the cause. Read the test and the code under test. Find the cause in the code:
+
+- An iteration over a `HashMap`, `HashSet`, `dict`, or `Set` with no sort
+- A `sleep`, a timeout, or a wait for a background task
+- The system clock, or a random number generator with no seed
+- A shared port, current directory, environment variable, or temporary file
+
+Remove the cause. Sort the iteration, inject a clock, give a seed to the random number generator, or wait for a signal and not for a timer. Do not add retries. Then run the test one time.

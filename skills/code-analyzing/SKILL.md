@@ -233,18 +233,6 @@ The code near a free-text query, when you want to walk on from each hit:
 { code { searchCode(query: "the text of the greeting") { items { path startLine endLine symbol { qualifiedName callers { symbol { qualifiedName } } } } nextCursor } } }
 ```
 
-A tree-sitter query:
-
-```graphql
-{ code { queryAst(language: "swift", query: "(function_declaration) @function") { items { path startLine endLine symbol { qualifiedName } } nextCursor } } }
-```
-
-The chunks of code that are near copies:
-
-```graphql
-{ code { findDuplicates(path: "Sources/App/Greeter.swift") { items { similarity a { path startLine endLine } b { path startLine endLine } } nextCursor } } }
-```
-
 ### Find the effect of a change
 
 The files and the symbols that a change of one symbol can affect:
@@ -260,35 +248,11 @@ The effect of the changes of the working tree. For a commit or a range, give
 { code { blastRadius(scope: "working") { files { path hops symbol { qualifiedName } } symbols { qualifiedName file { path } startLine } } } }
 ```
 
-### Check the diagnostics after an edit
-
-The errors and the warnings of each file that your change can affect:
-
-```graphql
-{ code { blastRadius(scope: "working") { files { path file { diagnostics { line column severity message symbol { qualifiedName } } } } } } }
-```
-
-### Rename a symbol, or apply a quick fix
-
-The endpoint writes no file. Apply the edits with the file tools:
-
-```graphql
-{ code { position(path: "Sources/App/Greeter.swift", line: 7) { symbol { qualifiedName } renameEdits(newName: "makeGreeting") { path startLine startColumn endLine endColumn newText } codeActions { title kind isPreferred edits { path startLine newText } } } } }
-```
-
-### Check the index and the language servers
-
-```graphql
-{ code { status { filesWalked filesParsed filesEmbedded filesLspIndexed filesLspUnavailable isEmbeddingEnabled isDrained } lspStatus { command languages state error attempts } projects { items { language path languageServer { command state } } } } }
-```
-
 ## Process
 
-1. **Orient.** Read `status` to see which layers are complete. If
-   `ARCHITECTURE.md` is at the project root, read it.
+1. **Orient.** If `ARCHITECTURE.md` is at the project root, read it.
 2. **Survey.** Search wide with the words of the problem: the `search symbols`
-   operation. If the index is not complete, also use `grep` and the outline of
-   a file.
+   operation, `grep`, and the outline of a file.
 3. **Trace.** Get the source with `symbol(name:)`. Go to definitions and types
    with `definition`, `typeDefinition` and `hover`. Get the calls in the two
    directions with `callers` and `callees`.
@@ -317,43 +281,18 @@ does not make it smaller, stop. Tell the user what is not clear, and ask.
   with `references` of the symbol and with `grep` on its name.
 - An edge that no layer has data for gives an empty list or null. That is not
   an error.
+- An empty result early in a session can mean that the index does not hold the
+  file yet. Do not wait for it: use the file tools for that one search.
 
-## The index fills in the background
+## More
 
-The index starts when the session starts, and a large repository takes some
-minutes. `status` gives the progress. Do not wait for it:
+Read one of these files only when you need it:
 
-- `file`, `symbol`, `search` and `grep` answer from the files that the index
-  already holds. An empty result early in a session can mean "not indexed
-  yet". Try again later, or use the file tools for that one search.
-- The edges that a language server answers (`definition`, `hover`,
-  `references`, `workspaceSymbols`, the `callers` of a `Position`) work
-  immediately.
-- An empty `callers` of a `Symbol` or an empty `blastRadius` for code that
-  clearly has callers usually means that the language server layer is not
-  complete yet. Use the `callers` of a `Position` at the symbol, which asks the
-  server now. Look at `lspStatus` only to see whether the server runs.
-
-## Language servers
-
-- **Only tree-sitter results for a language that must have a server:** read
-  `lspStatus`. The host installs an absent server when it can, and that
-  takes some minutes. Do not install a server yourself. Continue with the
-  tree-sitter results.
-- **A server answers only the methods that it has.** An empty edge means that
-  the server does not have the method, or that the code holds no match.
-  Python's `pylsp` has no call hierarchy, thus `callers`, `blastRadius` and
-  the `callers` of a `Position` answer from references. It has no
-  `workspaceSymbols` (use the `search symbols` operation) and no
-  `implementations` (use `references`).
-- **`clangd` gives no symbols:** it needs a `compile_commands.json` file.
-  Without it, use the tree-sitter results for C and C++ files.
-- **The servers run, but the call graph is empty:** build the language server
-  layer again, and let the index fill again:
-
-  ```graphql
-  mutation { code { rebuildIndex(input: { layer: LSP }) { filesLspIndexed isDrained } } }
-  ```
+| When | Read |
+|---|---|
+| You rename a symbol, apply a quick fix, or read the errors of the files that you changed | [edits.md](references/edits.md) |
+| You search by the structure of the code, or look for copies | [structure.md](references/structure.md) |
+| A result is empty and you know that the code is there, or a language server does not answer | [index-and-servers.md](references/index-and-servers.md) |
 
 ## Line numbers start at 1
 

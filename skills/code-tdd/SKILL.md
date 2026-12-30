@@ -26,6 +26,8 @@ If you did not see the test fail, you do not know that it tests the correct thin
 - Create test that assert the contents of doc strings
 - Create tests that scan the source itself and assert on source strings
 - Write a test that asserts documentation
+- Skip a test to stop a failure (`#[ignore]`, `skip`), or hide a warning (`#[allow(...)]`, `@suppress`, `// eslint-disable`)
+- Compare two values that both come from the same symbol. Assert the literal value, for example `assert_eq!(CONST, "haiku")`
 
 ## Unit vs Integration
 

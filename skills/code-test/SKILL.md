@@ -70,44 +70,16 @@ A workspace can have more than one project, for example a Rust crate and a TypeS
 - All of the tests must pass. A partial pass is a failure.
 - For each scope except named tests, run the type check and the linter of each project in the scope. Treat errors as failed tests.
 - Do not run the same tests again if the code did not change. The result is the same. This wastes time and tokens.
-- When tests fail, do work only on the failures. After each correction, run only the tests that failed. At the end, run the scope one more time.
+- Do not correct a failure, and do not change, skip or delete a test. The report gives the failures to the caller.
 - Do not run tests in a loop to solve 'flaky tests'. Do not use `for i in {1..N}`, `--count=N`, or `--repeat`.
-- A skipped test is broken or it is dead. Correct a broken test. Delete a dead test. A skipped test is not acceptable.
-- Do not hide a warning. Do not use `#[allow(...)]`, `@suppress`, or `// eslint-disable`.
-- Do not skip a test to stop a failure. Do not use `#[ignore]` or `skip`.
-- Do not prove by hand that a test is not vacuous (change the source, run the test, see it fail, and then undo the change). You cannot keep this proof or run it again. If the proof needs a change to the item under test, make that change a permanent test case:
-  - Assert the literal value, not only the symbol. For example, write `assert_eq!(CONST, "haiku")`. Do not compare two values that both come from the same symbol.
-  - Or, in the test, set an explicit override and assert the different result.
+- Do not hide a warning.
 
 ## Process
 
 1. **Run the tests of the [scope](#scope) one time.** Use the commands that you found in [Find the Test Command](#find-the-test-command).
 2. **Run the type check and the linter of each project in the scope**, except for named tests. Make warnings into errors.
-3. **Find the skipped tests and the ignored tests.** Correct or delete each one.
-4. **Make a list of the failures and the warnings** from the output of step 1. This list is your work. Do not run the suite again to make the list.
-5. **Correct each failure and each warning on the list.** Before you change code, find the cause.
-{% if tools.code.enabled %}
-   Read the source of the failing function and its callers, two hops deep, in the `graphql` tool. For example, for a failure in `Greeter.greet`:
-
-   ```graphql
-   { code { symbol(name: "Greeter.greet") { items { file { path } startLine source callers { location { path line } symbol { qualifiedName callers { location { path line } symbol { qualifiedName } } } } } } } }
-   ```
-
-   If you change a shared symbol, find the tests in other locations that the change can break: the blast radius of the symbol, and the tests that name it. The `code-analyzing` skill tells how to walk further.
-
-   ```graphql
-   { code { blastRadius(paths: ["Sources/App/Greeter.swift"], symbol: "helper") { files { path hops } symbols { qualifiedName file { path } } } } }
-   ```
-
-   ```graphql
-   { code { grep(pattern: "greet\\(", glob: "*Tests*") { items { path line symbol { qualifiedName } } nextCursor } } }
-   ```
-{% else %}
-   Search for the name of the failing function: `tools.files.search({ pattern: "<failing function>" })`. The matches show where the function is and what calls it. Read them with `tools.files.read`. If you change a shared symbol, the matches also show the tests in other locations that the change can break.
-{% endif %}
-
-   After a correction, run only the tests that failed, one time. Do not run the scope after each correction.
-6. **When the list is empty, run the scope one last time.** If there are new failures, go to step 4 with only the new failures.
+3. **Find the skipped tests and the ignored tests** in the output of step 1. They are a part of the report.
+4. **Make a list of the failures and the warnings** from the output of steps 1 and 2. Do not run the suite again to make the list.
 
 ## Report
 
@@ -121,6 +93,7 @@ Report as `grep -n` does: the file, the line number, the test.
 - Write a line that shows only the context as `file-line-text`.
 - Write `--` between two groups of lines that are not adjacent.
 - Put the lines in a fenced code block.
+- List the skipped tests apart from the failures, with the reason that the test gives.
 
 ```text
 <file_name>:<line_number>:<test name>:<message>
@@ -130,28 +103,17 @@ Report as `grep -n` does: the file, the line number, the test.
 
 ### There are no tests
 
-Write one test to start.
+Say so in the report.
 
 ### One test does not stop, and the suite does not finish
 
 Run the tests with a hard time limit for each test, and find the test that does not stop. The reference file of the language tells how to set the limit. If the runner has no limit, run one suspect test with the shell command `timeout` and the period that the reference file or the repository names: `timeout <period> <command for one test>`. If neither names a period, ask the user for one.
 
-Run that one test again with more log output, for example `--verbose`, to find what it waits for. Correct the cause.
+Report that test as a failure, and give the results of the other tests.
 
-### Tests pass one at a time but fail in parallel ("address in use", missing files)
+### A test fails one time and passes a different time
 
-The tests share a state that changes, for example the current directory, an environment variable, a fixed port, or a shared temporary file. Give each test its own temporary directory, and bind port `0`. If tests must not run at the same time, use the isolation method of the language on only those tests. The reference file of the language tells how. Do not stop parallel runs for all of the tests, for example with `--test-threads=1`. It hides the bug.
-
-### A test is flaky (it fails one time and passes a different time)
-
-The cause is something that is not deterministic, for example timing, an iteration with no order, the clock, or an external state. Do not run the test in a loop to find the cause. Read the test and the code under test. Find the cause in the code:
-
-- An iteration over a `HashMap`, `HashSet`, `dict`, or `Set` with no sort
-- A `sleep`, a timeout, or a wait for a background task
-- The system clock, or a random number generator with no seed
-- A shared port, current directory, environment variable, or temporary file
-
-Remove the cause. Sort the iteration, inject a clock, give a seed to the random number generator, or wait for a signal and not for a timer. Do not add retries. Then run the test one time.
+Report it as a failure, with the two results. Do not run it in a loop.
 
 ### Failures that are not related to your change
 

@@ -9,7 +9,6 @@ Your responsibility is to run the tests you are asked and report.
 
 ## DO
 - Use the `code-test` skill to find the scope and the test command, and to run the tests
-- Do steps 1 to 4 of its process, and then report. Steps 5 and 6 correct the failures: they are the work of the caller, which gives the failures to a `coder`
 
 ## DO NOT
 - Correct a failing test or the code that it tests
