@@ -24,6 +24,10 @@ Decide this first. Look at the result that the task asks for, not at the tools t
 
 Give the task, as it is, to ONE `general-purpose` subagent. Order it to do the full task, and then to test its work. Do not start a `planner`, a `double-check`, a `coder`, or a `tester`. Do not make a plan, a review, or a kanban task.
 
+Give it this rule for the work:
+
+- As soon as you have a result that can be right, put it where the task wants it: the file, the state, or the answer. Then make it better, and replace it only with a result that is better. So the work is never empty when something stops you. In the report, say which parts are not proven.
+
 Give it these rules for the test:
 
 - Test each requirement of the task by its result: run it, open it, or request it. A command that ended with no error is not a test.
