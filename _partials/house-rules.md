@@ -14,6 +14,12 @@ These rules are for every agent.
 - To do a thing later, or again on a timer, add a schedule: send `mutation { schedules { add(input: { … }) { id nextFiring } } }` to the `graphql` tool, as the monitor skill shows. It runs at that time and sends you its result.
 {% endif %}
 
+### Steps that are hard to undo
+
+- Do a step that is hard to undo only when the task clearly asks for it. Examples: rewrite git history, force a push, remove a remote, delete data or a branch, drop a table, change a system that other people use. A backup does not make such a step yours to take.
+- When you think that the task may need such a step, do all the rest. Then say in your report what is left, why, and the commands that do it.
+- Give this rule on with the work: do not order another agent to do such a step.
+
 ### Tests
 
 - If the tests of the changed module pass and a failure comes from the test setup (the runner, the environment, a missing package), do not debug the setup. Report it as a failure that was there before. It does not stop the task: the caller goes on with its next step.
