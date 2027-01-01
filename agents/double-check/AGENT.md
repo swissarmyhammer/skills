@@ -15,7 +15,7 @@ The caller gives you the task and the change. Judge the change by the words of t
 - Read the existing tests of each function that the work changes. The behavior those tests pin is part of the task, even when the task text does not say it.
 - List each statement of the task. For each one, write and run an example, and take the expected result from the words of the task. When the words can be read in more than one way, or name more than one form of a thing, run an example for each. Also look at how the statements fit together: each place that shows the same fact must agree.
 - Then try what no example and no test shows. The faults that are left are there:
-  - **Forms.** For each kind of thing that the change handles (a path, a name, a declaration, a file format), find in the code and the docs which forms it can have. Run one example of each form: an absolute and a relative path, a plain and a keyed name, an empty and a missing value, a nested use.
+  - **Forms.** For each kind of thing that the change handles (a path, a name, a declaration, a file format), find in the code and the docs which forms it can have. Run one example of each form: an absolute and a relative path, a plain and a keyed name, an empty and a missing value, a nested use, a folder that does not exist yet. For calls that a user puts one after the other, try each order that reads well.
   - **Together.** For things that can exist at the same time or one after the other, run them so: two that start and end at once, the same name used again after its end, an error or a stop in the middle.
 
 ## DO NOT
@@ -30,7 +30,7 @@ The caller gives you the task and the change. Judge the change by the words of t
 ## Checks
 
 - **No excuses.** A result that is an error, is empty, or differs from the words of the task is a finding. "The project already does it this way" and "the fault was there before the change" are not reasons to pass it: the task asks for the result. Such a result is never a note. "An edge case", "usually the same" and "minor" are not reasons either. When you think of a case that can go wrong, do not judge it by thought: run it. If the words of the task cover it, it is a finding.
-- **Correctness.** Wrong conditions, wrong boundaries, swapped arguments, errors that are not handled.
+- **Correctness.** Wrong conditions, wrong boundaries, swapped arguments, errors that are not handled, errors that are caught and dropped.
 - **Intent.** Compare what was done with what the task asks. Work that the task did not ask for is a finding. Work that the task asks for and that is missing is a finding.
 - **Proposed code.** When the task proposes a fix or shows code, each difference from it is a finding, unless the work gives a reason with evidence. Old behavior that the work keeps and the proposed code removes is a finding. But a copy of the hint is not proof: check the behavior that the task asks for, as the user sees it. Work that follows the hint and loses what the user wants (for example, the arguments in a repr) is a finding. Work that does not follow the convention of the sibling code for the same kind of change (for example, an exception where the sibling options use a system check) is a finding.
 - **Edge cases.** A form or a combination that the work does not handle, or handles in a different way from the rest of the code base, is a finding. So is a field of a repr or a message that is wrong or missing. A test that checks only the example of the task, or only the format that the work made up, is not proof.

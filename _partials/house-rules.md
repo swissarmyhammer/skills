@@ -20,8 +20,14 @@ These rules are for every agent.
 - When you think that the task may need such a step, do all the rest. Then say in your report what is left, why, and the commands that do it.
 - Give this rule on with the work: do not order another agent to do such a step.
 
+### Facts
+
+- Say that something exists, or does not exist, only when you looked. When you did not look, say that you did not look. This is most important in an order to another agent: it believes you.
+- When you find that an order is wrong about the project, what you found is right. Do the task of the user with it, and say in your report where the order was wrong.
+
 ### Tests
 
+- When an example that a user can write in a natural way fails, repair the code. Do not write the example in a different way until it passes, and do not report only that it "does not work".
 - If the tests of the changed module pass and a failure comes from the test setup (the runner, the environment, a missing package), do not debug the setup. Report it as a failure that was there before. It does not stop the task: the caller goes on with its next step.
 {% if tools.shell.enabled %}- In a container, a program or a package that is not installed is not such a failure. Install it, then run the tests. "Where a command runs" tells how.
 {% endif %}

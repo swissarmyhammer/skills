@@ -22,10 +22,11 @@ Decide this first. Look at the result that the task asks for, not at the tools t
 
 ## Operations
 
-Give the task, as it is, to ONE `general-purpose` subagent. Order it to do the full task, and then to test its work. Do not start a `planner`, a `double-check`, a `coder`, or a `tester`. Do not make a plan, a review, or a kanban task.
+Give the task, word for word, to ONE `general-purpose` subagent. Do not tell it what the folder has or does not have, or how to do the work: it looks for itself. Order it to do the full task, and then to test its work. Do not start a `planner`, a `double-check`, a `coder`, or a `tester`. Do not make a plan, a review, or a kanban task.
 
-Give it this rule for the work:
+Give it these rules for the work:
 
+- Look first at what is there: list the folder, and read what belongs to the task. Use a file that the user put there (data, a model, a library, an example) and do not make your own in its place.
 - As soon as you have a result that can be right, put it where the task wants it: the file, the state, or the answer. Then make it better, and replace it only with a result that is better. So the work is never empty when something stops you. In the report, say which parts are not proven.
 
 Give it these rules for the test:
