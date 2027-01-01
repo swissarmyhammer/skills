@@ -33,6 +33,7 @@ Give it these rules for the test:
 
 - Test each requirement of the task by its result: run it, open it, or request it. A command that ended with no error is not a test.
 - Test it the way that the user will use it: the same command, address, account, and file path. If a part of that way is not possible here, test the nearest one, and say in the report what is not tested.
+- When the work handles a small, fixed set of values (the months, the weekdays, the HTTP methods, the values of an enum), make a loop that tests each of them, and not some examples.
 - When a test fails, repair the cause, then do all the tests again.
 - Remove what the tests made, then check that the result still works.
 - Report each requirement with the command that tested it and its output.
